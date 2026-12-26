@@ -1,0 +1,44 @@
+# Bachat — Smart SMS
+
+## Upgrade safely
+
+1. In Bachat, open Settings and export your JSON backup. Keep this file private.
+2. Unzip this project on the same computer used for your previous APK. Keep your existing Android Studio project as a backup. Replace its app/src/main and app/build.gradle with the new versions, keeping any signing configuration, Gradle wrapper and local Android SDK settings.
+3. Build the same APK variant with the existing signing key. The application ID and ledger format are unchanged, and versionCode is 4. Install as an update. If Android refuses the update, stop and verify signing; do not uninstall and lose the existing ledger.
+4. Open Settings → Bank SMS (or the Home Bank SMS shortcut). Grant SMS reading permission, scan the inbox, and inspect diagnostics. Optional live reception needs its separate RECEIVE_SMS permission. A system installer restriction can prevent permission grants even with correct source code.
+
+## Configure your banks
+
+In Accounts, tap an account and enter the masked last four digits and the bank's SMS sender (e.g. IDFCFB for a sender such as JD-IDFCFB-S, HDFCBK for AD-HDFCBK-S). The parser normalises telecom prefixes and suffixes. The identifiers are examples, verify your sender. For Digital Rupee create a Digital wallet, give it a name, enter its current balance and link the actual sender. Without an account suffix the wallet alert stays in manual review.
+
+Scan inbox is based on your earliest existing account opening timestamp. Historical scan (7/30/90/180 days) shows older alerts for review and account discovery. **It does not add transactions automatically.** Alerts predating a selected account snapshot, or with an explicit transaction date equal to the opening day, stay blocked from ledger entry to avoid double counting. You can use your bank statement to reconcile your starting balance. No backdating or resetting your balance is performed by SMS import.
+
+## Smart SMS functionality
+- IDFC FIRST payer debit with payee-credit wording, account credit plus new balance; HDFC credit alerts with UPI references; Digital Rupee wallet debit; common SBI, ICICI, Axis and Kotak examples. A sender registry includes aliases for several more banks but these are heuristic matches, not guaranteed coverage. Unknown or ambiguous formats may be skipped.
+- Separate amount, direction, masked account digits, known sender bank, reported account balance, transaction date, recipient/merchant hint and hashed reference. Review original alerts locally. No raw SMS bodies are placed in backups or persisted by the importer.
+- Known merchant/category heuristics and per-merchant category corrections remembered when reviewed (for extracted merchant hints). Refund/interest/salary hints. Mandate registration/future alerts are identified as informational and skipped. Create actual autopay plans manually.
+- Manual tester has three synthetic examples. Test results can be queued but never post a transaction until approved.
+- Live SMS broadcast flags the pending inbox. While the app is running, a local signal triggers an inbox scan. When closed, a pending timestamp causes a scan on the next launch/resume; the app does NOT update financial balances while the WebView is closed. No default SMS app takeover, background service or remote access. Force-stop and OS restrictions may interfere.
+- Auto-add is optional. Only high-confidence exact configured sender + masked digits, a valid date after opening, no reference, no equal-amount/date candidate ledger entry. Reference-bearing alerts require review to allow matching transfers. SMS cannot authenticate genuine bank activity.
+- Internal transfer proposal requires a unique opposite debit/credit, same reference and amount, eligible distinct linked accounts, compatible dates, and strong matching. Approve only if both accounts are yours. Already-recorded matching amounts block automatic combination. Reconcile an existing manually entered transaction rather than adding it twice.
+- Balance reconciliation compares calculated balance after the reviewed entry with reported balance. Only meaningful if the alert is latest and all subsequent activity is accounted for. No automatic overwrite.
+- Duplicate fingerprints preserve earlier reference and body hashes. No-reference alerts use sender/body/receipt minute plus legacy compatibility. Equal amount/date transactions stay for review where uncertain. For identical alerts without a reference it is impossible to guarantee perfect identity.
+- Diagnostics counts inbox rows read, parsed entries queued, added, duplicate, protected older alerts and skipped-parser reasons, plus last successful scan. The native broad INR filter means not every inbox row reaches the parser. Counts may overlap (e.g. historical reviewed). Unreviewed messages are only in memory, scan again if app closes. The queue is limited to 1,000 entries.
+- Read/receive permissions are independent and restricted by Android device/installer. RCS, UPI-app notifications, WhatsApp and email are not in the SMS inbox. Paste real SMS manually if permission unavailable. Do not share OTPs or full account numbers.
+
+## Device test checklist
+
+Use test data first. In the HTML preview use the sample session and the Bank SMS shortcut → Test parser. Test the samples and original alerts (privately on your device). Verify direction and amount, then use the review queue to test mapping.
+
+On Android, verify installation as an update, backup restore, permissions, new alerts while the app is open and after closing, history scan, transfer match, duplicate rescan, widget privacy, and notification alarms. If a scan fails, record the diagnostic error class and permission status, not the message body. If the inbox count is 0, check time range, device messages and READ_SMS permission.
+
+## Research and validation
+
+Original rule-based parser; no external parser model, service or copied library code. Synthetic fixtures reflect user-supplied IDFC FIRST and HDFC structures and the following public examples:
+- https://github.com/issaczerubbabel/L-Edgar/issues/91 (mixed debit and payee credit)
+- https://github.com/rahatsayyed/BankSMSParser (HDFC style)
+- https://github.com/ikppramesh/EveryPaisa/blob/main/TEST_TRANSACTIONS.md (bank/card formats)
+- https://www.techwithgalvan.in/blog/automate-expense-tracking-bank-sms (SBI/ICICI formats)
+- https://developer.android.com/reference/android/provider/Telephony.Sms.Intents (SMS broadcast)
+
+Run node tests/engine.cjs from the project folder. Regression and 9 synthetic bank/wallet fixtures passed. Java parsed syntactically and Android XML is well-formed. Android SDK, APK signing, emulator and physical-device testing were unavailable here; native integration remains unverified.

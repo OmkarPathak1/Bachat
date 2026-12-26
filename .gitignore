@@ -1,0 +1,15 @@
+.gradle/
+.idea/
+local.properties
+**/build/
+*.jks
+*.keystore
+*.apk
+*.aab
+.env
+.env.*
+node_modules/
+*.log
+backups/
+*.bak
+.DS_Store
