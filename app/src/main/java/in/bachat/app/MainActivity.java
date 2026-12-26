@@ -41,7 +41,9 @@ public class MainActivity extends Activity {
     private LinearLayout lockCover;
     private TextView lockTitle,lockHint;
     private Button lockButton;
-    private boolean unlocked=false, authenticating=false;
+    private volatile boolean unlocked=false;
+    private boolean authenticating=false;
+    private boolean authorized(){return !lockOn() || unlocked;}
     private int lockRequest=0;
     private static final int AUTH=107;
     private SharedPreferences lockPrefs(){return getSharedPreferences("bachat_security",MODE_PRIVATE);}
@@ -83,7 +85,7 @@ public class MainActivity extends Activity {
     private boolean liveRegistered;
     private final BroadcastReceiver liveReceiver = new BroadcastReceiver(){
         @Override public void onReceive(Context context, Intent intent){
-            callback("smsArrived","null");
+            if(authorized() && SmsReceiver.EVENT.equals(intent.getAction())) callback("smsArrived","null");
         }
     };
     private SharedPreferences livePrefs(){return getSharedPreferences(SmsReceiver.PREFS,MODE_PRIVATE);}
@@ -110,6 +112,7 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         web.setWebChromeClient(new android.webkit.WebChromeClient(){
             @Override public boolean onShowFileChooser(WebView view,android.webkit.ValueCallback<Uri[]> cb,FileChooserParams params){
+                if(!authorized()){cb.onReceiveValue(null);return true;}
                 if(picker!=null)picker.onReceiveValue(null);
                 picker=cb;
                 try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),105);}
@@ -125,13 +128,16 @@ public class MainActivity extends Activity {
         web.getSettings().setAllowFileAccessFromFileURLs(false);
         web.getSettings().setAllowUniversalAccessFromFileURLs(false);
         web.getSettings().setBlockNetworkLoads(true);
+        WebView.setWebContentsDebuggingEnabled(false);
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView w, WebResourceRequest r) {
                 return true;
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView w, WebResourceRequest r) {
-                if ("file".equals(r.getUrl().getScheme()) && r.getUrl().toString().equals("file:///android_asset/index.html")) return null;
+                String url=r.getUrl().toString();
+                if (url.equals("file:///android_asset/index.html")) return null;
+                if (url.matches("file:///android_asset/(?:pig\\.png|wordmark\\.png|fonts/Nunito-(?:Regular|SemiBold|Bold|ExtraBold|Black)\\.woff2)")) return null;
                 return new WebResourceResponse("text/plain","UTF-8",new ByteArrayInputStream(new byte[0]));
             }
         });
@@ -179,7 +185,7 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
         IntentFilter filter=new IntentFilter(SmsReceiver.EVENT);
         if(Build.VERSION.SDK_INT>=33)registerReceiver(liveReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
-        else registerReceiver(liveReceiver, filter);
+        else registerReceiver(liveReceiver, filter, getPackageName()+".permission.INTERNAL_EVENT", null);
         liveRegistered=true;
     }
     private void installShortcuts(){
@@ -259,7 +265,44 @@ public class MainActivity extends Activity {
             if ("false".equals(value)) super.onBackPressed();
         });
     }
+    private synchronized javax.crypto.SecretKey ledgerKey(boolean create) throws Exception {
+        java.security.KeyStore ks=java.security.KeyStore.getInstance("AndroidKeyStore");
+        ks.load(null);
+        String alias="bachat.ledger.v1";
+        if(ks.containsAlias(alias))return (javax.crypto.SecretKey)ks.getKey(alias,null);
+        if(!create)throw new java.security.KeyStoreException("Ledger key unavailable");
+        javax.crypto.KeyGenerator generator=javax.crypto.KeyGenerator.getInstance("AES","AndroidKeyStore");
+        generator.init(new android.security.keystore.KeyGenParameterSpec.Builder(alias,
+            android.security.keystore.KeyProperties.PURPOSE_ENCRYPT | android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
+            .setKeySize(256).setBlockModes("GCM").setEncryptionPaddings("NoPadding").build());
+        return generator.generateKey();
+    }
+    private synchronized String readLedger() throws Exception {
+        File file=new File(getFilesDir(),"ledger.enc");
+        android.util.AtomicFile atomic=new android.util.AtomicFile(file);
+        byte[] bytes;
+        try {bytes=atomic.readFully();} catch(FileNotFoundException e){if(file.exists() || new File(file.getPath()+".bak").exists())throw e;return "";}
+        if(bytes.length<29 || bytes[0]!=1)throw new IOException("Invalid encrypted ledger");
+        javax.crypto.Cipher cipher=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+        cipher.init(javax.crypto.Cipher.DECRYPT_MODE,ledgerKey(false),new javax.crypto.spec.GCMParameterSpec(128,bytes,1,12));
+        return new String(cipher.doFinal(bytes,13,bytes.length-13),StandardCharsets.UTF_8);
+    }
+    private synchronized void writeLedger(String raw) throws Exception {
+        if(raw==null || raw.isEmpty())throw new IOException("Empty ledger");
+        javax.crypto.Cipher cipher=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+        File existing=new File(getFilesDir(),"ledger.enc");
+        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE,ledgerKey(!existing.exists() && !new File(existing.getPath()+".bak").exists()));
+        byte[] iv=cipher.getIV();
+        if(iv.length!=12)throw new IOException("Invalid IV");
+        byte[] encrypted=cipher.doFinal(raw.getBytes(StandardCharsets.UTF_8));
+        android.util.AtomicFile file=new android.util.AtomicFile(new File(getFilesDir(),"ledger.enc"));
+        FileOutputStream out=file.startWrite();
+        try {out.write(1);out.write(iv);out.write(encrypted);file.finishWrite(out);}
+        catch(Exception e){file.failWrite(out);throw e;}
+    }
     public class Bridge {
+        @JavascriptInterface public String ledgerRead(){try{return readLedger();}catch(Exception e){return null;}}
+        @JavascriptInterface public boolean ledgerWrite(String raw){try{writeLedger(raw);return true;}catch(Exception e){return false;}}
         @JavascriptInterface public String startRoute(){return route();}
         @JavascriptInterface public void theme(String mode){runOnUiThread(()->setThemeMode(mode));}
         @JavascriptInterface public void accent(String mode){runOnUiThread(()->setAccentMode(mode));}
@@ -295,20 +338,23 @@ public class MainActivity extends Activity {
             io.execute(()->MoneyWidget.save(context,lockOn()?privateWidgetData():json));
         }
         @JavascriptInterface public boolean smsGranted(){ return checkSelfPermission(Manifest.permission.READ_SMS)==PackageManager.PERMISSION_GRANTED; }
-        @JavascriptInterface public void requestSms(){ runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.READ_SMS},SMS)); }
+        @JavascriptInterface public void requestSms(){ runOnUiThread(() -> {if(authorized())requestPermissions(new String[]{Manifest.permission.READ_SMS},SMS);}); }
         @JavascriptInterface public boolean receiveGranted(){return checkSelfPermission(Manifest.permission.RECEIVE_SMS)==PackageManager.PERMISSION_GRANTED;}
         @JavascriptInterface public void requestReceive(){
             runOnUiThread(()->{
+                if(!authorized())return;
                 if(receiveGranted())callback("nativeReceivePermission","true");
                 else requestPermissions(new String[]{Manifest.permission.RECEIVE_SMS},LIVE_SMS);
             });
         }
         @JavascriptInterface public void setLive(boolean enabled){
+            if(!authorized())return;
             SharedPreferences.Editor e=livePrefs().edit().putBoolean("enabled",enabled&&receiveGranted());
             if(!enabled)e.remove("pending");e.apply();
         }
         @JavascriptInterface public boolean consumeLive(){return livePrefs().getLong("pending",0)>0;}
         @JavascriptInterface public void scanAsync(long since){
+            if(!authorized()){callback("smsFailed",JSONObject.quote("Unlock Bachat first"));return;}
             if(!scanning.compareAndSet(false,true)){callback("smsFailed",JSONObject.quote("Inbox scan already running"));return;}
             io.execute(()->{
                 int checked;
@@ -327,40 +373,46 @@ public class MainActivity extends Activity {
                     new String[]{"_id","address","body","date"},"date >= ?",new String[]{Long.toString(Math.max(0,since))},"date DESC")){
                 if(c==null)throw new IOException("SMS provider unavailable");
                 while(c.moveToNext()){
-                    if(Thread.currentThread().isInterrupted())throw new InterruptedException();
+                    if(!authorized() || Thread.currentThread().isInterrupted())throw new InterruptedException();
                     checked++;
                     String body=c.getString(2),sender=c.getString(1);
                     if(body!=null&&sender!=null&&body.length()<=4096){
                         // Broad candidate filter; parser decides whether the message is a completed transaction.
                         String lower=body.toLowerCase(java.util.Locale.ROOT);
-                        if(lower.matches("(?s).*(?:inr|rs|₹|rupee).*")){
+                        if(lower.matches("(?s).*(?:\\binr\\s*|\\brs\\.?\\s*|₹|\\brupees?\\s*).*" ) && !lower.matches("(?s).*\\b(?:otp|one.time password|verification code)\\b.*")){
                             JSONObject item=new JSONObject();
                             item.put("id",c.getString(0));item.put("sender",sender);item.put("body",body);item.put("date",c.getLong(3));list.put(item);
                         }
                     }
+                    if(!authorized())throw new InterruptedException();
                     if(list.length()>=30){
                         callback("smsBatch",list.toString());list=new JSONArray();Thread.sleep(50);
                     }
                     if(checked%100==0)callback("smsProgress",Integer.toString(checked));
                 }
+                if(!authorized())throw new InterruptedException();
                 if(list.length()>0)callback("smsBatch",list.toString());
                 if(livePrefs().getLong("pending",0)<=started)livePrefs().edit().remove("pending").apply();
             }
             return checked;
         }
         @JavascriptInterface public void requestNotifications(){
-            if(Build.VERSION.SDK_INT>=33) runOnUiThread(() -> requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},NOTIFICATIONS));
+            if(!authorized())return;
+            if(Build.VERSION.SDK_INT>=33) runOnUiThread(() -> {if(authorized())requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS},NOTIFICATIONS);});
             else callback("nativeNotifications","true");
         }
         @JavascriptInterface public boolean notificationsGranted(){
             return Build.VERSION.SDK_INT<33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)==PackageManager.PERMISSION_GRANTED;
         }
         @JavascriptInterface public void scheduleReminders(String data){
+            if(!authorized())throw new IllegalStateException("Unlock Bachat first");
             try { ReminderScheduler.replace(getApplicationContext(),data); }
             catch(Exception e){ callback("nativeNotice",JSONObject.quote("Reminders could not be scheduled.")); }
         }
         @JavascriptInterface public void exportFile(String filename,String text,String type) {
             runOnUiThread(() -> {
+                if(!authorized())return;
+                if(exportText!=null)return;
                 exportText=text;
                 Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT);
                 i.setType("text/csv".equals(type)?"text/csv":"application/pdf".equals(type)?"application/pdf":"application/json");
@@ -371,6 +423,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void restoreFile(){
             runOnUiThread(() -> {
+                if(!authorized())return;
                 Intent i=new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 i.setType("*/*");
                 i.addCategory(Intent.CATEGORY_OPENABLE);
@@ -405,7 +458,7 @@ public class MainActivity extends Activity {
             if(picker!=null)picker.onReceiveValue(android.webkit.WebChromeClient.FileChooserParams.parseResult(result,data));
             picker=null;return;
         }
-        if(result!=RESULT_OK || data==null || data.getData()==null) return;
+        if(result!=RESULT_OK || data==null || data.getData()==null) {if(code==EXPORT)exportText=null;return;}
         Uri uri=data.getData();
         io.execute(()->{
         try {
@@ -420,6 +473,7 @@ public class MainActivity extends Activity {
                 }
             }
         } catch(Exception e){ callback("nativeNotice",JSONObject.quote("Could not read or write the selected file.")); }
+        finally {if(code==EXPORT)exportText=null;}
         });
     }
 }

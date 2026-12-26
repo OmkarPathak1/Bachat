@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <permission android:name="in.bachat.app.permission.INTERNAL_EVENT" android:protectionLevel="signature"/>
+    <uses-permission android:name="in.bachat.app.permission.INTERNAL_EVENT"/>
     <uses-permission android:name="android.permission.READ_SMS"/>
     <uses-permission android:name="android.permission.RECEIVE_SMS"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>

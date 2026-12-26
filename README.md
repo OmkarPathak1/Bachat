@@ -12,7 +12,7 @@ For upgrades, export a backup first and use the same signing key. Do not uninsta
 
 ## Privacy
 
-The application has no Internet permission. SMS access is optional and requires Android permission. Financial data remains on the device unless explicitly exported or shared. Encrypted backups are available; live ledger storage is not independently encrypted. Never commit financial exports, signing keys or real SMS samples.
+The application has no Internet permission. SMS access is optional and requires Android permission. Financial data remains on the device unless explicitly exported or shared. Encrypted backups are available. On Android, the live ledger is encrypted using AES-256-GCM with an Android Keystore key. Browser preview storage is not independently encrypted. Existing Android data migrates on startup; export an encrypted backup before upgrading. Plain JSON, CSV and PDF exports remain readable by design. Never commit financial exports, signing keys or real SMS samples.
 
 ## Tests
 

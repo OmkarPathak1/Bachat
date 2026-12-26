@@ -17,6 +17,6 @@ public final class SmsReceiver extends BroadcastReceiver {
         // The OS owns the protected SMS broadcast. Use the inbox after delivery;
         // no PDU or raw message is persisted here.
         prefs.edit().putLong("pending", System.currentTimeMillis()).apply();
-        context.sendBroadcast(new Intent(EVENT).setPackage(context.getPackageName()));
+        context.sendBroadcast(new Intent(EVENT).setPackage(context.getPackageName()), context.getPackageName()+".permission.INTERNAL_EVENT");
     }
 }
