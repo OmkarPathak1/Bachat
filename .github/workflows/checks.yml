@@ -64,9 +64,17 @@ jobs:
 
       - name: Build Android APK
         run: gradle :app:assembleDebug --stacktrace
-
+        
       - name: Run Android lint
-        run: gradle :app:lintDebug --stacktrace
+        shell: bash
+        run: |
+          status=0
+          gradle :app:lintDebug --stacktrace || status=$?
+          REPORT="app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt"
+          if [ -f "$REPORT" ]; then
+            cat "$REPORT"
+          fi
+          exit "$status"
 
       - name: Upload Android lint reports
         if: always()
@@ -76,6 +84,7 @@ jobs:
           path: |
             app/build/reports/lint-results-debug.*
             app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
