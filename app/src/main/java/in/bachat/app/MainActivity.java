@@ -27,6 +27,7 @@ import android.view.Gravity;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import android.security.keystore.KeyProperties;
 import android.widget.Button;
 import android.widget.Toast;
 import org.json.*;
@@ -274,7 +275,7 @@ public class MainActivity extends Activity {
         javax.crypto.KeyGenerator generator=javax.crypto.KeyGenerator.getInstance("AES","AndroidKeyStore");
         generator.init(new android.security.keystore.KeyGenParameterSpec.Builder(alias,
             android.security.keystore.KeyProperties.PURPOSE_ENCRYPT | android.security.keystore.KeyProperties.PURPOSE_DECRYPT)
-            .setKeySize(256).setBlockModes("GCM").setEncryptionPaddings("NoPadding").build());
+            .setKeySize(256).setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
         return generator.generateKey();
     }
     private synchronized String readLedger() throws Exception {
