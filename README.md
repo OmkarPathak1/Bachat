@@ -4,6 +4,8 @@
 
 Bachat is an offline-first personal money manager for Android, with INR as its default currency. It supports accounts, independent profiles, spending and income, bank SMS review, budgets, savings goals, lending, recurring payments, reports and widgets.
 
+[![Download APK](https://img.shields.io/badge/Download-Android_APK-2EA44F?style=for-the-badge&logo=android&logoColor=white)](https://github.com/OmkarPathak1/Bachat/releases)
+
 ## Build and install
 
 Open this directory in Android Studio. Install Android SDK 35 and use JDK 17 with Gradle 8.9. Sync the project, then choose Build > Build APK(s). Alternatively, with Gradle installed, run `gradle assembleDebug`. The APK is written to `app/build/outputs/apk/debug/`.
