@@ -9,7 +9,7 @@
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](#getting-started)
 [![Offline first](https://img.shields.io/badge/Offline-first-171713?style=flat-square)](#privacy-by-design)
 [![Currency](https://img.shields.io/badge/Currency-INR-FFD43B?style=flat-square&logoColor=black)](#features)
-[![Releases](https://img.shields.io/github/v/release/OmkarPathak1/Bachat?style=flat-square&label=release)](https://github.com/OmkarPathak1/Bachat/releases)
+[![Releases](https://img.shields.io/badge/Android-Releases-FFD43B?style=flat-square)](https://github.com/OmkarPathak1/Bachat/releases)
 [![GitHub stars](https://img.shields.io/github/stars/OmkarPathak1/Bachat?style=flat-square&color=FFD43B)](https://github.com/OmkarPathak1/Bachat/stargazers)
 
 **Your money. Your device. Your rules.**
