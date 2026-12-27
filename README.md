@@ -4,7 +4,7 @@
 
 <br>
 
-[![Download for Android](https://img.shields.io/badge/DOWNLOAD-ANDROID_APK-23633D?style=for-the-badge&logo=android&logoColor=FFD43B&labelColor=171713)](https://github.com/OmkarPathak1/Bachat/releases/latest)
+[![Download for Android](https://img.shields.io/badge/DOWNLOAD-ANDROID_APK-23633D?style=for-the-badge&logo=android&logoColor=FFD43B&labelColor=171713)](https://github.com/OmkarPathak1/Bachat/releases)
 
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](#getting-started)
 [![Offline first](https://img.shields.io/badge/Offline-first-171713?style=flat-square)](#privacy-by-design)
@@ -94,11 +94,11 @@ SMS permissions and live reception depend on Android and the installer. The pars
 
 <div align="center">
 
-[![Download the latest APK](https://img.shields.io/badge/GET_BACHAT-LATEST_APK-23633D?style=for-the-badge&logo=android&logoColor=FFD43B&labelColor=171713)](https://github.com/OmkarPathak1/Bachat/releases/latest)
+[![Download the latest APK](https://img.shields.io/badge/GET_BACHAT-LATEST_APK-23633D?style=for-the-badge&logo=android&logoColor=FFD43B&labelColor=171713)](https://github.com/OmkarPathak1/Bachat/releases)
 
 </div>
 
-1. Open the [latest release](https://github.com/OmkarPathak1/Bachat/releases/latest) on your Android phone.
+1. Open the [latest release](https://github.com/OmkarPathak1/Bachat/releases) on your Android phone.
 2. Under **Assets**, download the file ending in `.apk` (not the source-code ZIP).
 3. Open the APK and, if Android asks, allow installation from the app that opened it. You can revoke that allowance afterwards.
 4. Install and launch Bachat.
@@ -227,6 +227,6 @@ Built and maintained by [Omkar Pathak](https://github.com/OmkarPathak1).
 
 If you find Bachat useful, consider [starring the repository](https://github.com/OmkarPathak1/Bachat/stargazers).
 
-[Download Bachat](https://github.com/OmkarPathak1/Bachat/releases/latest) · [All releases](https://github.com/OmkarPathak1/Bachat/releases) · [Report an issue](https://github.com/OmkarPathak1/Bachat/issues)
+[Download Bachat](https://github.com/OmkarPathak1/Bachat/releases) · [All releases](https://github.com/OmkarPathak1/Bachat/releases) · [Report an issue](https://github.com/OmkarPathak1/Bachat/issues)
 
 </div>
