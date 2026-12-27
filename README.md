@@ -1,33 +1,232 @@
-# Bachat
+<div align="center">
+
+<img src="docs/images/banner.png" alt="Bachat — plan, track, save and grow. Offline personal money management for Android." width="100%">
+
+<br>
+
+[![Download for Android](https://img.shields.io/badge/DOWNLOAD-ANDROID_APK-23633D?style=for-the-badge&logo=android&logoColor=FFD43B&labelColor=171713)](https://github.com/OmkarPathak1/Bachat/releases/latest)
+
+[![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](#getting-started)
+[![Offline first](https://img.shields.io/badge/Offline-first-171713?style=flat-square)](#privacy-by-design)
+[![Currency](https://img.shields.io/badge/Currency-INR-FFD43B?style=flat-square&logoColor=black)](#features)
+[![Releases](https://img.shields.io/github/v/release/OmkarPathak1/Bachat?style=flat-square&label=release)](https://github.com/OmkarPathak1/Bachat/releases)
+[![GitHub stars](https://img.shields.io/github/stars/OmkarPathak1/Bachat?style=flat-square&color=FFD43B)](https://github.com/OmkarPathak1/Bachat/stargazers)
+
+**Your money. Your device. Your rules.**
+
+An offline-first personal money manager, built for everyday life in India.
+
+[Features](#features) · [App preview](#app-preview) · [Install](#getting-started) · [Privacy](#privacy-by-design) · [Build from source](#build-from-source)
+
+</div>
+
+---
+
+## Meet Bachat
+
+Knowing where your money goes shouldn't require a subscription, a cloud account or access to your bank credentials. Bachat brings everyday money tracking, planning and reminders together in one place — with the ledger kept on your Android phone.
+
+Start with your real bank balances, add the cash in your wallet, and build a picture of your finances as you spend and receive money. Track the things you're saving for, the bills coming up and the money you've lent. Use optional bank SMS imports to reduce manual entry while keeping control over what enters the ledger.
+
+Bachat is a personal passion project built for individuals and families, not a banking, tax or business accounting application.
+
+## App preview
+
+<div align="center">
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/home.png" width="245" alt="Bachat home overview with available balance and quick actions"><br><b>Home</b><br>Know where you stand.</td>
+<td align="center"><img src="docs/images/activity.png" width="245" alt="Bachat transaction activity and categories"><br><b>Activity</b><br>Track every rupee.</td>
+<td align="center"><img src="docs/images/accounts.png" width="245" alt="Bachat bank and cash accounts"><br><b>Accounts</b><br>See all your balances.</td>
+</tr>
+<tr>
+<td align="center"><img src="docs/images/reports.png" width="245" alt="Bachat spending and income reports"><br><b>Reports</b><br>Understand your habits.</td>
+<td align="center"><img src="docs/images/calendar.png" width="245" alt="Bachat payment reminder calendar"><br><b>Calendar</b><br>Stay ahead of payments.</td>
+<td align="center"><img src="docs/images/goals.png" width="245" alt="Bachat budget and savings goal overview"><br><b>Budgets & goals</b><br>Make progress visible.</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td align="center"><img src="docs/images/smart-sms.png" width="245" alt="Bachat Smart SMS inbox and import settings"><br><b>Smart SMS</b></td>
+<td align="center"><img src="docs/images/dark-mode.png" width="245" alt="Bachat home in dark theme"><br><b>Dark mode</b></td>
+<td align="center"><img src="docs/images/profiles.png" width="245" alt="Bachat independent profile overview"><br><b>Profiles</b></td>
+</tr>
+</table>
+
+<sub>Screenshots are from the offline app preview using fictional sample finances, not a real person's bank data. Native Android system bars and device-specific behaviour may differ.</sub>
+
+</div>
+
+## Features
+
+| | What you can do |
+| --- | --- |
+| **Accounts & wallets** | Track bank accounts, cash and digital wallets, including Digital Rupee. Set opening balances and personalise account colours, icons and images. |
+| **Transactions** | Record expenses, income and internal transfers. Categorise, search, filter and review your spending. |
+| **Smart SMS** | Review transaction alerts, discover masked accounts, detect potential duplicates, propose internal transfers and compare reported balances. |
+| **Budgets & goals** | Set spending limits and savings targets, monitor progress and plan for everyday expenses. |
+| **Calendar & recurring payments** | Track subscriptions, EMIs and other recurring bills with payment schedules, due dates and advance reminders. |
+| **Lending & borrowing** | Keep track of money lent or borrowed, repayment history and reminder dates. Share reminders through supported Android apps. |
+| **Financial overview** | Review weekly, monthly and annual reports, account balances, estimated net worth and safe-to-spend calculations. |
+| **Separate profiles** | Maintain independent ledgers for yourself and family members, and switch between them on one device. |
+| **Personalisation** | Make the app yours with colour accents, light/dark/AMOLED themes, dashboard layouts, English and Hindi interface support, and accessibility preferences. |
+| **Widgets & tools** | Choose small, medium or large Android home-screen widgets, and use personal calculators for EMI, percentages, savings and more. |
+| **Data control** | Reconcile account balances, recover recently deleted entries, export records and create or restore encrypted backups. |
+
+### Smart SMS, with you in control
+
+Bachat uses a local rule-based parser to identify supported Indian bank transaction alerts. It does not sign in to your bank, initiate transactions or fetch live bank balances.
+
+- Bank-specific handling includes IDFC FIRST and HDFC examples, with support for common formats from SBI, ICICI, Axis, Kotak and other banks.
+- Optional inbox scanning, manual parser testing, sender/account matching and merchant category hints.
+- A review queue for uncertain messages, safeguards against historical double counting, duplicate fingerprints and potential transfer matching.
+- Optional automatic posting of narrowly defined high-confidence alerts. When the app is closed, new messages can flag an inbox scan for the next launch or resume; they do not continuously update the closed ledger.
+
+SMS permissions and live reception depend on Android and the installer. The parser cannot verify a message's authenticity or guarantee that every bank format is recognised. Always reconcile significant discrepancies against your bank statement.
+
+[Read the Smart SMS setup and troubleshooting guide →](SMS_GUIDE.md)
+
+## Getting started
+
+### 1. Download Bachat
+
+<div align="center">
+
+[![Download the latest APK](https://img.shields.io/badge/GET_BACHAT-LATEST_APK-23633D?style=for-the-badge&logo=android&logoColor=FFD43B&labelColor=171713)](https://github.com/OmkarPathak1/Bachat/releases/latest)
+
+</div>
+
+1. Open the [latest release](https://github.com/OmkarPathak1/Bachat/releases/latest) on your Android phone.
+2. Under **Assets**, download the file ending in `.apk` (not the source-code ZIP).
+3. Open the APK and, if Android asks, allow installation from the app that opened it. You can revoke that allowance afterwards.
+4. Install and launch Bachat.
+
+**Requirements:** Android 8.0 (API 26) or newer. Install only an APK obtained from this repository's official Releases page. Early builds may be debug-signed; do not treat them as independently security-certified releases.
+
+### 2. Set up your money
+
+1. Create your personal profile.
+2. Add the bank accounts and wallets you use, along with their current balances.
+3. Enter physical cash separately.
+4. Start recording expenses, income and transfers.
+5. Optionally configure bank SMS permissions in **Smart SMS**, and reminders in **Calendar**.
+
+You can use manual tracking without granting SMS permissions.
+
+### 3. Update without losing data
+
+Export an encrypted backup first. Install the new APK over the existing installation using the same application ID and compatible signing key. Do not uninstall as a workaround for an update/signature error. Uninstalling can remove the local ledger and its Android Keystore key.
+
+## Privacy by design
+
+Bachat is designed to work without sending your ledger to a server.
+
+| Privacy control | How it works |
+| --- | --- |
+| **Offline architecture** | The Android manifest does not request Internet permission. No Bachat login or cloud synchronisation is required. |
+| **Encrypted local ledger** | Android stores the ledger using AES-256-GCM with an Android Keystore key. |
+| **Optional SMS** | SMS read/receive permissions are requested for supported import features. Parsing happens locally. Raw SMS bodies are not included in backups. |
+| **Device authentication** | Optional app lock uses supported Android device authentication. Balance masking and widget visibility settings let you control what appears on screen. |
+| **Backups & exports** | Encrypted backup export/restore is available. Plain JSON, CSV and PDF exports are readable by design; protect them after exporting or sharing. |
+| **Deletion** | Profile deletion requires typing the profile name. Deleting a profile does not revoke previously exported copies. |
+
+**Important:** the browser preview uses browser-local storage, which is not independently encrypted by the app. Widgets and reminders can be visible outside Bachat depending on settings and Android behaviour. Bachat is a record-keeping tool, not a bank or financial advisor.
+
+### Android permissions
+
+| Permission | Purpose |
+| --- | --- |
+| `READ_SMS` | Optional import and review of bank SMS stored on the phone. |
+| `RECEIVE_SMS` | Optional reception of new SMS alerts for local rescanning. |
+| `POST_NOTIFICATIONS` | Payment and loan reminder notifications where required by Android. |
+| `RECEIVE_BOOT_COMPLETED` | Support alarm scheduling after device restart. |
+
+An additional signature-protected internal event permission is used for in-app coordination. Bachat does not need bank passwords, UPI PINs or one-time passcodes.
+
+## Build from source
+
+For developers who want to inspect, build or experiment with the project locally:
+
+- **JDK 17**
+- **Android SDK 35**
+- **Gradle 8.9** and Android Gradle Plugin 8.7.3
+- Android Studio (recommended) or an equivalent Android SDK setup
+
+```bash
+git clone https://github.com/OmkarPathak1/Bachat.git
+cd Bachat
+gradle assembleDebug
+```
+
+Alternatively, open the project in Android Studio, sync Gradle and select its APK build option.
+
+The debug APK is written to:
+
+```text
+app/build/outputs/apk/debug/
+```
+
+Use a consistent signing key for updates. A local debug build is not necessarily signed with the same key as an APK downloaded from Releases.
+
+### Project structure
+
+```text
+Bachat/
+├── app/
+│   ├── build.gradle
+│   └── src/main/
+│       ├── assets/       # Offline interface, ledger and fonts
+│       ├── java/         # Android integration
+│       ├── res/          # Native resources and widgets
+│       └── AndroidManifest.xml
+├── tests/                # Synthetic regression tests
+├── docs/images/          # README artwork and sample previews
+├── .github/workflows/    # Automated checks
+├── SMS_GUIDE.md
+├── SECURITY.md
+└── README.md
+```
+
+### Testing
+
+With Node.js 22 or newer:
+
+```bash
+node tests/engine.cjs
+node tests/storage.cjs
+```
+
+Browser regression tests additionally require Playwright and Chromium. Set `CHROME` to your Chromium executable path if needed, then run the browser tests in the `tests/` directory.
+
+Native Android permissions, SMS reception, alarms, widgets, installation and device authentication require physical-device or emulator testing. Passing JavaScript checks alone does not establish native Android readiness.
+
+## Feedback & contribution
+
+Bachat is a personal project that will evolve with real-world usage. If you find something that could be better:
+
+- [Report a bug](https://github.com/OmkarPathak1/Bachat/issues/new) with your Android version, app version and steps to reproduce.
+- [Browse existing issues](https://github.com/OmkarPathak1/Bachat/issues) before submitting a duplicate.
+- [Suggest an improvement](https://github.com/OmkarPathak1/Bachat/issues/new) for everyday personal money management.
+- For security issues, read [SECURITY.md](SECURITY.md). Do not post real bank SMS, account identifiers, OTPs, backup files or signing keys in public issues.
+
+### License
+
+The source is publicly viewable on GitHub. A project-wide open-source license has not yet been selected; public visibility is not itself an open-source license. The bundled [Nunito font](app/src/main/assets/fonts/Nunito-LICENSE.txt) is distributed under its included license.
+
+---
+
+<div align="center">
+
+<img src="app/src/main/assets/pig.png" alt="Bachat piggy bank logo" width="76">
 
 **Plan · Track · Save · Grow**
 
-Bachat is an offline-first personal money manager for Android, with INR as its default currency. It supports accounts, independent profiles, spending and income, bank SMS review, budgets, savings goals, lending, recurring payments, reports and widgets.
+Built and maintained by [Omkar Pathak](https://github.com/OmkarPathak1).
 
-[![Download APK](https://img.shields.io/badge/Download-Android_APK-2EA44F?style=for-the-badge&logo=android&logoColor=white)](https://github.com/OmkarPathak1/Bachat/releases)
+If you find Bachat useful, consider [starring the repository](https://github.com/OmkarPathak1/Bachat/stargazers).
 
-## Build and install
+[Download Bachat](https://github.com/OmkarPathak1/Bachat/releases/latest) · [All releases](https://github.com/OmkarPathak1/Bachat/releases) · [Report an issue](https://github.com/OmkarPathak1/Bachat/issues)
 
-Open this directory in Android Studio. Install Android SDK 35 and use JDK 17 with Gradle 8.9. Sync the project, then choose Build > Build APK(s). Alternatively, with Gradle installed, run `gradle assembleDebug`. The APK is written to `app/build/outputs/apk/debug/`.
-
-For upgrades, export a backup first and use the same signing key. Do not uninstall the existing application. The application ID and storage keys are unchanged.
-
-## Privacy
-
-The application has no Internet permission. SMS access is optional and requires Android permission. Financial data remains on the device unless explicitly exported or shared. Encrypted backups are available. On Android, the live ledger is encrypted using AES-256-GCM with an Android Keystore key. Browser preview storage is not independently encrypted. Existing Android data migrates on startup; export an encrypted backup before upgrading. Plain JSON, CSV and PDF exports remain readable by design. Never commit financial exports, signing keys or real SMS samples.
-
-## Tests
-
-Run `node tests/engine.cjs` with Node.js 22 or later. Browser tests additionally require Playwright and Chromium (set `CHROME` to the executable path). Native Android compilation, permission handling, notification delivery and widgets require device testing.
-
-## Source layout
-
-- `app/src/main/assets/index.html`: interface and ledger engine
-- `app/src/main/java/`: Android integration
-- `app/src/main/res/`: native resources and widgets
-- `tests/`: regression checks using synthetic data
-- `SMS_GUIDE.md`: SMS setup and troubleshooting
-
-## Licensing
-
-Nunito is distributed under its included font license. No project-wide open-source license has been selected yet.
+</div>
