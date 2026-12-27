@@ -28,7 +28,7 @@ const path=require("node:path");
  assert.deepEqual(await page.evaluate(()=>occurrences({start:"2027-01-31",end:"2027-04-30",frequency:"monthly"},"2027-01-01","2027-04-30")),["2027-01-31","2027-02-28","2027-03-31","2027-04-30"]);
  await page.evaluate(()=>{calMonth=monthOf(S.autopays[0].start);render()});let date=s.autopays[0].start;await click("pay:"+s.autopays[0].id+":"+date);await save();assert.equal((await state()).autopays[0].paid[0],date);assert.equal(await page.evaluate(()=>total()),2105075);
  await click("nav:profile");await click("nav:settings");await click("nav:sms");await click("pasteSMS");await f("sender","HDFCBK");await page.locator('#modalForm textarea[name=body]').fill("INR 250.50 debited from A/c XX1234. Avl Bal INR 9999.50. UPI Ref 123456789012");await save();
- const fp=await page.evaluate(()=>candidates[0]?.fingerprint);assert.ok(fp);await click("reviewSMS:"+fp);await page.locator('#modalForm input[name=confirm]').check();await save();assert.equal(await page.evaluate(()=>total()),2080025);
+ await page.locator("#modalForm button[type=submit]",{hasText:"Queue for review"}).click();const fp=await page.evaluate(()=>candidates[0]?.fingerprint);assert.ok(fp);await click("reviewSMS:"+fp);await page.locator('#modalForm input[name=confirm]').check();await save();assert.equal(await page.evaluate(()=>total()),2080025);
  assert.equal(await page.evaluate(()=>importMessages([{body:"INR 250.50 debited from A/c XX1234. Avl Bal INR 9999.50. UPI Ref 123456789012",sender:"HDFCBK",date:Date.now()}],false).newCount),0);
  assert.equal(await page.evaluate(()=>parseSMS("OTP for INR 300 debited from A/c XX1234","HDFCBK")),null);
  assert.equal(await page.evaluate(()=>parseSMS("INR 300 will be debited from A/c XX1234","HDFCBK")),null);

@@ -7,8 +7,8 @@
 [![Download for Android](https://img.shields.io/badge/DOWNLOAD-ANDROID_APK-23633D?style=for-the-badge&logo=android&logoColor=FFD43B&labelColor=171713)](https://github.com/OmkarPathak1/Bachat/releases)
 
 [![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)](#getting-started)
-[![Offline first](https://img.shields.io/badge/Offline-first-171713?style=flat-square)](#privacy-by-design)
-[![Currency](https://img.shields.io/badge/Currency-INR-FFD43B?style=flat-square&logoColor=black)](#features)
+[![Offline first](https://img.shields.io/badge/Offline-first-171713?style=flat-square)](#security-and-privacy)
+[![Currency](https://img.shields.io/badge/Currencies-20-FFD43B?style=flat-square&logoColor=black)](#features)
 [![Releases](https://img.shields.io/badge/Android-Releases-FFD43B?style=flat-square)](https://github.com/OmkarPathak1/Bachat/releases)
 [![GitHub stars](https://img.shields.io/github/stars/OmkarPathak1/Bachat?style=flat-square&color=FFD43B)](https://github.com/OmkarPathak1/Bachat/stargazers)
 
@@ -16,7 +16,7 @@
 
 An offline-first personal money manager, built for everyday life in India.
 
-[Features](#features) · [App preview](#app-preview) · [Install](#getting-started) · [Privacy](#privacy-by-design) · [Build from source](#build-from-source)
+[Features](#features) · [App preview](#app-preview) · [Install](#getting-started) · [Security](#security-and-privacy) · [Build from source](#build-from-source) · [Release](#publishing-a-release)
 
 </div>
 
@@ -59,6 +59,12 @@ Bachat is a personal passion project built for individuals and families, not a b
 
 </div>
 
+## v1.1.0 development
+
+This build adds review-first CSV import, matching SMS to existing entries, linked refunds, expense splits, cash-flow estimates and unusual expense hints. Use an expense's edit screen to split it or record an unsplit refund. CSV import accepts columns `date,type,amount,category,description` and uses INR accounts. Review selected rows before importing.
+
+Encrypted exports and local snapshots are decrypted and validated before saving. App lock now gates ledger bridge access and delays loading the WebView until device authentication. Existing Keystore keys remain in use. Test upgrades and lock recovery on a disposable Android device before release.
+
 ## Features
 
 | | What you can do |
@@ -70,10 +76,17 @@ Bachat is a personal passion project built for individuals and families, not a b
 | **Calendar & recurring payments** | Track subscriptions, EMIs and other recurring bills with payment schedules, due dates and advance reminders. |
 | **Lending & borrowing** | Keep track of money lent or borrowed, repayment history and reminder dates. Share reminders through supported Android apps. |
 | **Financial overview** | Review weekly, monthly and annual reports, account balances, estimated net worth and safe-to-spend calculations. |
+| **Decision insights** | Review balance confidence, budget recovery suggestions and future balance timelines. Estimates depend on recorded balances and scheduled obligations. |
 | **Separate profiles** | Maintain independent ledgers for yourself and family members, and switch between them on one device. |
 | **Personalisation** | Make the app yours with colour accents, light/dark/AMOLED themes, dashboard layouts, English and Hindi interface support, and accessibility preferences. |
 | **Widgets & tools** | Choose small, medium or large Android home-screen widgets, and use personal calculators for EMI, percentages, savings and more. |
 | **Data control** | Reconcile account balances, recover recently deleted entries, export records and create or restore encrypted backups. |
+
+### Cards, currencies and profiles
+
+- Enter credit card debt as a negative balance. Record the limit, statement amount, minimum and dates for the current billing cycle. Update the statement each cycle. Transfers into the card on or after the statement date count toward repayment. Avoid scheduling the same bill twice.
+- In Profile, open **Currencies & offline rates**. Set the INR value of one unit and select a default for new accounts. The 20 choices use up to two fractional digits. New foreign entries keep their booked INR value when rates change. The original account amount appears alongside the booked balance. Reports, card statements, planner amounts and reminders use INR. SMS import supports INR accounts.
+- Edit a profile to choose initials or an emoji and a colour. Leaving the initials field empty restores automatic initials.
 
 ### Smart SMS, with you in control
 
@@ -119,7 +132,7 @@ You can use manual tracking without granting SMS permissions.
 
 Export an encrypted backup first. Install the new APK over the existing installation using the same application ID and compatible signing key. Do not uninstall as a workaround for an update/signature error. Uninstalling can remove the local ledger and its Android Keystore key.
 
-## Privacy by design
+## Security and privacy
 
 Bachat is designed to work without sending your ledger to a server.
 
@@ -128,11 +141,17 @@ Bachat is designed to work without sending your ledger to a server.
 | **Offline architecture** | The Android manifest does not request Internet permission. No Bachat login or cloud synchronisation is required. |
 | **Encrypted local ledger** | Android stores the ledger using AES-256-GCM with an Android Keystore key. |
 | **Optional SMS** | SMS read/receive permissions are requested for supported import features. Parsing happens locally. Raw SMS bodies are not included in backups. |
-| **Device authentication** | Optional app lock uses supported Android device authentication. Balance masking and widget visibility settings let you control what appears on screen. |
-| **Backups & exports** | Encrypted backup export/restore is available. Plain JSON, CSV and PDF exports are readable by design; protect them after exporting or sharing. |
+| **Device authentication** | Optional app lock uses Android device authentication. An optional authenticated ledger mode requires device authentication to unwrap the ledger key. The unwrapped key stays in memory while Bachat is unlocked. |
+| **Hardware protection** | The security dashboard reports the Keystore key security level where available. Supported devices can opt into StrongBox. StrongBox and authenticated ledger mode are separate choices. |
+| **Private notifications** | Reminder details are hidden by default. Balance masking and widget visibility settings control what appears on screen. |
+| **Backups & exports** | Versioned encrypted backups use AES-256-GCM with a passphrase-derived key. Plain JSON, CSV and PDF exports are readable by design; protect them after exporting or sharing. |
 | **Deletion** | Profile deletion requires typing the profile name. Deleting a profile does not revoke previously exported copies. |
 
 **Important:** the browser preview uses browser-local storage, which is not independently encrypted by the app. Widgets and reminders can be visible outside Bachat depending on settings and Android behaviour. Bachat is a record-keeping tool, not a bank or financial advisor.
+
+Open **Settings → Security & privacy** to inspect protection status, change supported protection modes, manage notification privacy and access encrypted backups. Export a verified encrypted backup before changing protection. Device credential changes can invalidate Keystore keys.
+
+Raw SMS review text is held in the current session. Bachat does not delete SMS from the phone. Ledger details and duplicate fingerprints remain available. Hardware security reporting depends on the Android version. Post-quantum pairing and an independent security audit remain future work. See [security implementation and device test notes](SECURITY_PHASE4.md).
 
 ### Android permissions
 
@@ -157,7 +176,7 @@ For developers who want to inspect, build or experiment with the project locally
 ```bash
 git clone https://github.com/OmkarPathak1/Bachat.git
 cd Bachat
-gradle assembleDebug
+./gradlew :app:assembleDebug
 ```
 
 Alternatively, open the project in Android Studio, sync Gradle and select its APK build option.
@@ -196,11 +215,26 @@ With Node.js 22 or newer:
 ```bash
 node tests/engine.cjs
 node tests/storage.cjs
+node tests/live.cjs
 ```
 
 Browser regression tests additionally require Playwright and Chromium. Set `CHROME` to your Chromium executable path if needed, then run the browser tests in the `tests/` directory.
 
 Native Android permissions, SMS reception, alarms, widgets, installation and device authentication require physical-device or emulator testing. Passing JavaScript checks alone does not establish native Android readiness.
+
+## Publishing a release
+
+The GitHub Actions workflow runs regression checks, Android lint and a debug build. Its APK artifact is for testing. Publish a separately signed release artifact for users.
+
+1. Review the changes and merge the development branch into `main` through a pull request after CI passes.
+2. Set the intended `versionName` and increment `versionCode` in `app/build.gradle` for each update.
+3. In Android Studio, select **Build → Generate Signed Bundle / APK**. Use an APK for GitHub Releases or an Android App Bundle for Google Play. Keep the signing keystore and passwords outside the repository.
+4. Test the signed build on a disposable device, including upgrades, backup restore, SMS permissions and encryption migration. Keep the application ID and signing identity compatible with existing installations.
+5. Create a GitHub Release with a version tag, release notes and the signed APK attached. Include a SHA-256 checksum and update instructions.
+
+For Google Play, create the app in Play Console, configure Play App Signing, complete the store listing, privacy and data safety forms, and upload the signed bundle to a testing track first. Check the current target API requirements and SMS permission eligibility. SMS permissions require a declaration and may be denied. Remove them from a Play build if the app does not qualify.
+
+See [the release guide](RELEASE_GUIDE.md), [Android signing documentation](https://developer.android.com/studio/publish/app-signing), and [Google Play SMS permission policy](https://support.google.com/googleplay/android-developer/answer/10208820).
 
 ## Feedback & contribution
 

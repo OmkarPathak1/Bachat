@@ -14,7 +14,7 @@ const assert=require("node:assert/strict"),path=require("node:path");
  const submit=()=>p.locator("#modalForm button[type=submit]").click();
  await click("nav:profile");assert.equal(await p.locator("h1").innerText(),"Profile");await p.screenshot({path:"/tmp/bachat-profile.png",fullPage:true});
  const original=await p.evaluate(()=>P.active);
- await click("newProfile");await p.locator("[name=name]").fill("Business");await p.locator("[name=kind]").selectOption("business");await submit();
+ await click("newProfile");await p.locator("[name=name]").fill("Business");await p.locator("[name=kind]").selectOption("family");await submit();
  assert.equal(await p.evaluate(()=>S.accounts.length),0);
  await p.locator("#customCount").fill("0");await p.locator("#setupForm button[type=submit]").click();await p.locator('[name=cash]').fill("250");await p.locator("#setupForm button[type=submit]").click();await p.locator("#setupForm button[type=submit]").click();
  assert.equal(await p.evaluate(()=>total()),25000);

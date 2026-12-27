@@ -24,7 +24,10 @@ jobs:
           node-version: '24'
 
       - name: Run ledger regression tests
-        run: node tests/engine.cjs
+        run: |
+          node tests/engine.cjs
+          node tests/storage.cjs
+          node tests/live.cjs
 
   android:
     name: Android Build

@@ -44,6 +44,13 @@ public class MainActivity extends Activity {
     private TextView lockTitle,lockHint;
     private Button lockButton;
     private volatile boolean unlocked=false;
+    private boolean appLoaded=false;
+    private void loadApp() {
+        if (!appLoaded && authorized()) {
+            appLoaded=true;
+            web.loadUrl("file:///android_asset/index.html");
+        }
+    }
     private boolean authenticating=false;
     private boolean authorized(){return !lockOn() || unlocked;}
     private int lockRequest=0;
@@ -84,7 +91,25 @@ public class MainActivity extends Activity {
     private void updateLockWidget(){
         if(lockOn())io.execute(()->MoneyWidget.save(getApplicationContext(),privateWidgetData()));
     }
-    private boolean liveRegistered;
+    private boolean liveRegistered, observingInbox;
+    private final android.database.ContentObserver inboxObserver =
+            new android.database.ContentObserver(new android.os.Handler(android.os.Looper.getMainLooper())) {
+        @Override public void onChange(boolean selfChange) {
+            if (observingInbox && authorized() && livePrefs().getBoolean("enabled", false))
+                callback("smsArrived", "null");
+        }
+    };
+    private void observeInbox(boolean enabled) {
+        if (enabled == observingInbox || (enabled && isDestroyed())) return;
+        try {
+            if (enabled) getContentResolver().registerContentObserver(
+                    Telephony.Sms.CONTENT_URI, true, inboxObserver);
+            else getContentResolver().unregisterContentObserver(inboxObserver);
+            observingInbox = enabled;
+        } catch (SecurityException ignored) {
+            // Some providers only allow inbox queries. Keep the broadcast fallback.
+        }
+    }
     private final BroadcastReceiver liveReceiver = new BroadcastReceiver(){
         @Override public void onReceive(Context context, Intent intent){
             if(authorized() && SmsReceiver.EVENT.equals(intent.getAction())) callback("smsArrived","null");
@@ -104,6 +129,7 @@ public class MainActivity extends Activity {
     private final java.util.concurrent.ExecutorService io=java.util.concurrent.Executors.newSingleThreadExecutor();
     private final java.util.concurrent.atomic.AtomicBoolean scanning=new java.util.concurrent.atomic.AtomicBoolean();
     @Override protected void onDestroy(){
+        observeInbox(false);
         if(liveRegistered){unregisterReceiver(liveReceiver);liveRegistered=false;}
         io.shutdownNow();super.onDestroy();
     }
@@ -117,7 +143,7 @@ public class MainActivity extends Activity {
                 if(!authorized()){cb.onReceiveValue(null);return true;}
                 if(picker!=null)picker.onReceiveValue(null);
                 picker=cb;
-                try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),105);}
+                try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(params.getAcceptTypes()!=null && java.util.Arrays.stream(params.getAcceptTypes()).anyMatch(t -> t.contains("csv") || t.contains("text/")) ? "*/*" : "image/*"),105);}
                 catch(Exception ex){picker=null;cb.onReceiveValue(null);}
                 return true;
             }
@@ -184,7 +210,7 @@ public class MainActivity extends Activity {
         installShortcuts();
         applySecurity();
         setCover(lockOn());
-        web.loadUrl("file:///android_asset/index.html");
+        loadApp();
         registerLiveReceiver();
         liveRegistered=true;
     }
@@ -254,7 +280,7 @@ public class MainActivity extends Activity {
         super.onResume();
         if(web != null){
             if(lockOn()&&!unlocked){setCover(true);}
-            else {setCover(false);callback("nativeResume","null");}
+            else {setCover(false);loadApp();callback("nativeResume","null");}
         }
     }
     @Override protected void onPause(){
@@ -262,7 +288,15 @@ public class MainActivity extends Activity {
         super.onPause();
     }
     @Override protected void onStop(){
-        if(lockOn())unlocked=false;
+        if(lockOn()) {
+            clearVaultSession();
+            unlocked=false;
+            if(appLoaded && web!=null) {
+                appLoaded=false;
+                web.loadUrl("about:blank");
+                web.clearHistory();
+            }
+        }
         super.onStop();
     }
     @Override public void onBackPressed() {
@@ -283,32 +317,177 @@ public class MainActivity extends Activity {
             .setKeySize(256).setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).build());
         return generator.generateKey();
     }
+    private static final String STRONG_ALIAS="bachat.ledger.strongbox.v1";
+    private javax.crypto.SecretKey strongKey(boolean create) throws Exception {
+        if(Build.VERSION.SDK_INT<28)throw new UnsupportedOperationException("StrongBox requires Android 9");
+        java.security.KeyStore ks=java.security.KeyStore.getInstance("AndroidKeyStore");ks.load(null);
+        if(ks.containsAlias(STRONG_ALIAS))return (javax.crypto.SecretKey)ks.getKey(STRONG_ALIAS,null);
+        if(!create)throw new java.security.KeyStoreException("StrongBox key unavailable");
+        javax.crypto.KeyGenerator gen=javax.crypto.KeyGenerator.getInstance("AES","AndroidKeyStore");
+        gen.init(new android.security.keystore.KeyGenParameterSpec.Builder(STRONG_ALIAS,
+            KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT)
+            .setKeySize(256).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setIsStrongBoxBacked(true).build());
+        return gen.generateKey();
+    }
+    private File ledgerFile(){return new File(getFilesDir(),"ledger.enc");}
+    private int ledgerVersion() throws Exception {
+        android.util.AtomicFile f=new android.util.AtomicFile(ledgerFile());
+        try(FileInputStream in=f.openRead()){int v=in.read();if(v!=1&&v!=2&&v!=3)throw new IOException("Invalid ledger version");return v;}
+        catch(FileNotFoundException e){if(ledgerFile().exists()||new File(ledgerFile().getPath()+".bak").exists())throw e;return 0;}
+    }
+    private javax.crypto.SecretKey keyForVersion(int version,boolean create) throws Exception {
+        if(version==2)return strongKey(create);
+        if(version==1)return ledgerKey(create);
+        throw new IOException("Invalid ledger version");
+    }
+    private static final String VAULT_ALIAS="bachat.ledger.auth.v1";
+    private javax.crypto.SecretKey sessionKey;
+    private byte[] sessionHeader;
+    private javax.crypto.SecretKey vaultWrappingKey(boolean create) throws Exception {
+        java.security.KeyStore ks=java.security.KeyStore.getInstance("AndroidKeyStore");ks.load(null);
+        if(ks.containsAlias(VAULT_ALIAS))return (javax.crypto.SecretKey)ks.getKey(VAULT_ALIAS,null);
+        if(!create)throw new java.security.KeyStoreException("Authentication key unavailable");
+        javax.crypto.KeyGenerator gen=javax.crypto.KeyGenerator.getInstance("AES","AndroidKeyStore");
+        gen.init(new android.security.keystore.KeyGenParameterSpec.Builder(VAULT_ALIAS,
+            KeyProperties.PURPOSE_ENCRYPT|KeyProperties.PURPOSE_DECRYPT)
+            .setKeySize(256).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setUserAuthenticationRequired(true).setUserAuthenticationValidityDurationSeconds(30).build());
+        return gen.generateKey();
+    }
+    private synchronized void unlockVault() throws Exception {
+        if(ledgerVersion()!=3)return;
+        byte[] bytes=new android.util.AtomicFile(ledgerFile()).readFully();
+        if(bytes.length<89)throw new IOException("Invalid protected ledger");
+        javax.crypto.Cipher c=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+        c.init(javax.crypto.Cipher.DECRYPT_MODE,vaultWrappingKey(false),new javax.crypto.spec.GCMParameterSpec(128,bytes,1,12));
+        byte[] key=c.doFinal(bytes,13,48);
+        try {
+            if(key.length!=32)throw new IOException("Invalid ledger key");
+            sessionKey=new javax.crypto.spec.SecretKeySpec(key,"AES");
+            sessionHeader=java.util.Arrays.copyOfRange(bytes,1,61);
+        } finally {java.util.Arrays.fill(key,(byte)0);}
+    }
+    private synchronized void clearVaultSession(){sessionKey=null;sessionHeader=null;}
+    private void writeVault(String raw) throws Exception {
+        if(sessionKey==null||sessionHeader==null)throw new java.security.KeyStoreException("Unlock Bachat first");
+        javax.crypto.Cipher c=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+        c.init(javax.crypto.Cipher.ENCRYPT_MODE,sessionKey);
+        byte[] iv=c.getIV(), encrypted=c.doFinal(raw.getBytes(StandardCharsets.UTF_8));
+        if(iv.length!=12)throw new IOException("Invalid IV");
+        android.util.AtomicFile f=new android.util.AtomicFile(ledgerFile());FileOutputStream out=f.startWrite();
+        try{out.write(3);out.write(sessionHeader);out.write(iv);out.write(encrypted);f.finishWrite(out);}
+        catch(Exception e){f.failWrite(out);throw e;}
+    }
+    private synchronized void changeVault(boolean enable) throws Exception {
+        int version=ledgerVersion();
+        if(enable){
+            if(version==3)return;
+            if(version!=1)throw new IOException("Use standard Keystore and save a ledger first");
+            String raw=readLedger();
+            javax.crypto.Cipher wrap=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
+            wrap.init(javax.crypto.Cipher.ENCRYPT_MODE,vaultWrappingKey(true));
+            byte[] key=new byte[32];new java.security.SecureRandom().nextBytes(key);
+            try{
+                byte[] wrapped=wrap.doFinal(key),iv=wrap.getIV();
+                if(iv.length!=12||wrapped.length!=48)throw new IOException("Invalid wrapped key");
+                sessionKey=new javax.crypto.spec.SecretKeySpec(key,"AES");
+                sessionHeader=new byte[60];System.arraycopy(iv,0,sessionHeader,0,12);System.arraycopy(wrapped,0,sessionHeader,12,48);
+                if(!lockPrefs().edit().putBoolean("lock",true).commit())throw new IOException("Could not enable lock");
+                writeVault(raw);
+            }catch(Exception e){clearVaultSession();throw e;}
+            finally{java.util.Arrays.fill(key,(byte)0);}
+        }else{
+            if(version!=3)return;
+            String raw=readLedger();writeVersion(raw,1,true);clearVaultSession();
+        }
+    }
     private synchronized String readLedger() throws Exception {
-        File file=new File(getFilesDir(),"ledger.enc");
-        android.util.AtomicFile atomic=new android.util.AtomicFile(file);
+        android.util.AtomicFile atomic=new android.util.AtomicFile(ledgerFile());
         byte[] bytes;
-        try {bytes=atomic.readFully();} catch(FileNotFoundException e){if(file.exists() || new File(file.getPath()+".bak").exists())throw e;return "";}
-        if(bytes.length<29 || bytes[0]!=1)throw new IOException("Invalid encrypted ledger");
+        try {bytes=atomic.readFully();} catch(FileNotFoundException e){if(ledgerFile().exists() || new File(ledgerFile().getPath()+".bak").exists())throw e;return "";}
+        if(bytes.length<29 || (bytes[0]!=1&&bytes[0]!=2&&bytes[0]!=3))throw new IOException("Invalid encrypted ledger");
         javax.crypto.Cipher cipher=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
-        cipher.init(javax.crypto.Cipher.DECRYPT_MODE,ledgerKey(false),new javax.crypto.spec.GCMParameterSpec(128,bytes,1,12));
+        if(bytes[0]==3){
+            if(sessionKey==null||bytes.length<89)throw new java.security.KeyStoreException("Unlock Bachat first");
+            cipher.init(javax.crypto.Cipher.DECRYPT_MODE,sessionKey,new javax.crypto.spec.GCMParameterSpec(128,bytes,61,12));
+            return new String(cipher.doFinal(bytes,73,bytes.length-73),StandardCharsets.UTF_8);
+        }
+        cipher.init(javax.crypto.Cipher.DECRYPT_MODE,keyForVersion(bytes[0],false),new javax.crypto.spec.GCMParameterSpec(128,bytes,1,12));
         return new String(cipher.doFinal(bytes,13,bytes.length-13),StandardCharsets.UTF_8);
     }
-    private synchronized void writeLedger(String raw) throws Exception {
+    private void writeVersion(String raw,int version,boolean create) throws Exception {
         if(raw==null || raw.isEmpty())throw new IOException("Empty ledger");
         javax.crypto.Cipher cipher=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
-        File existing=new File(getFilesDir(),"ledger.enc");
-        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE,ledgerKey(!existing.exists() && !new File(existing.getPath()+".bak").exists()));
+        cipher.init(javax.crypto.Cipher.ENCRYPT_MODE,keyForVersion(version,create));
         byte[] iv=cipher.getIV();
         if(iv.length!=12)throw new IOException("Invalid IV");
         byte[] encrypted=cipher.doFinal(raw.getBytes(StandardCharsets.UTF_8));
-        android.util.AtomicFile file=new android.util.AtomicFile(new File(getFilesDir(),"ledger.enc"));
+        android.util.AtomicFile file=new android.util.AtomicFile(ledgerFile());
         FileOutputStream out=file.startWrite();
-        try {out.write(1);out.write(iv);out.write(encrypted);file.finishWrite(out);}
+        try {out.write(version);out.write(iv);out.write(encrypted);file.finishWrite(out);}
         catch(Exception e){file.failWrite(out);throw e;}
     }
+    private synchronized void writeLedger(String raw) throws Exception {
+        int version=ledgerVersion();
+        if(version==3){writeVault(raw);return;}
+        writeVersion(raw,version==0?1:version,version==0);
+    }
+    private synchronized void migrateProtection(boolean strong) throws Exception {
+        int old=ledgerVersion(),target=strong?2:1;
+        if(old==0)throw new IOException("Save a ledger first");
+        if(old==3)throw new IOException("Disable authenticated protection first");
+        if(old==target)return;
+        String raw=readLedger();
+        // Generate and verify the destination key before replacing the atomic file.
+        javax.crypto.SecretKey key=keyForVersion(target,true);
+        String level=keySecurity(key);
+        if(strong && !("StrongBox".equals(level) ||
+                (Build.VERSION.SDK_INT<31 && "Hardware backed".equals(level))))
+            throw new java.security.KeyStoreException("StrongBox could not be verified");
+        writeVersion(raw,target,false);
+        if(!raw.equals(readLedger()))throw new IOException("Ledger verification failed");
+    }
+    private String keySecurity(javax.crypto.SecretKey key) {
+        try {
+            javax.crypto.SecretKeyFactory f=javax.crypto.SecretKeyFactory.getInstance(key.getAlgorithm(),"AndroidKeyStore");
+            android.security.keystore.KeyInfo info=(android.security.keystore.KeyInfo)f.getKeySpec(key,android.security.keystore.KeyInfo.class);
+            if(Build.VERSION.SDK_INT>=31){
+                int level=info.getSecurityLevel();
+                if(level==KeyProperties.SECURITY_LEVEL_STRONGBOX)return "StrongBox";
+                if(level==KeyProperties.SECURITY_LEVEL_TRUSTED_ENVIRONMENT)return "Trusted hardware";
+                if(level==KeyProperties.SECURITY_LEVEL_SOFTWARE)return "Software";
+                return "Unknown";
+            }
+            return info.isInsideSecureHardware()?"Hardware backed":"Software";
+        }catch(Exception e){return "Unknown";}
+    }
+    private synchronized String securityStatus() throws Exception {
+        int v=ledgerVersion();
+        JSONObject o=new JSONObject();
+        o.put("version",v);o.put("strongBoxAvailable",Build.VERSION.SDK_INT>=28 && getPackageManager().hasSystemFeature(PackageManager.FEATURE_STRONGBOX_KEYSTORE));
+        o.put("key",v==0?"Not created":v==3?keySecurity(vaultWrappingKey(false)):keySecurity(keyForVersion(v,false)));
+        o.put("deviceSecure",keyguard().isDeviceSecure());
+        o.put("keyAuth",v==3);
+        return o.toString();
+    }
     public class Bridge {
-        @JavascriptInterface public String ledgerRead(){try{return readLedger();}catch(Exception e){return null;}}
-        @JavascriptInterface public boolean ledgerWrite(String raw){try{writeLedger(raw);return true;}catch(Exception e){return false;}}
+        @JavascriptInterface public String ledgerRead(){if(!authorized())return null;try{return readLedger();}catch(Exception e){return null;}}
+        @JavascriptInterface public boolean ledgerWrite(String raw){if(!authorized())return false;try{writeLedger(raw);return true;}catch(Exception e){return false;}}
+        @JavascriptInterface public void changeVaultProtection(boolean enable){
+            if(!authorized())return;
+            runOnUiThread(()->{if(authorized())authenticate(enable?5:6);});
+        }
+        @JavascriptInterface public String securityInfo(){if(!authorized())return "{}";try{return securityStatus();}catch(Exception e){return "{}";}}
+        @JavascriptInterface public void changeProtection(boolean strong){
+            if(!authorized())return;
+            runOnUiThread(()->{if(authorized())authenticate(strong?3:4);});
+        }
+        @JavascriptInterface public boolean privateNotifications(){return lockPrefs().getBoolean("privateNotifications",true);}
+        @JavascriptInterface public void setPrivateNotifications(boolean enabled){
+            if(authorized())lockPrefs().edit().putBoolean("privateNotifications",enabled).apply();
+        }
         @JavascriptInterface public String startRoute(){return route();}
         @JavascriptInterface public void theme(String mode){runOnUiThread(()->setThemeMode(mode));}
         @JavascriptInterface public void accent(String mode){runOnUiThread(()->setAccentMode(mode));}
@@ -336,7 +515,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean appLockEnabled(){return lockOn();}
         @JavascriptInterface public boolean deviceSecure(){return keyguard().isDeviceSecure();}
         @JavascriptInterface public void securitySettingsOpen(){runOnUiThread(()->securitySettings());}
-        @JavascriptInterface public void appLock(boolean enable){runOnUiThread(()->authenticate(enable?1:2));}
+        @JavascriptInterface public void appLock(boolean enable){runOnUiThread(()->{
+            try{if(!enable && ledgerVersion()==3){callback("lockNotice",JSONObject.quote("Disable authenticated ledger protection first."));return;}}
+            catch(Exception e){return;}
+            authenticate(enable?1:2);
+        });}
         @JavascriptInterface public void lockLanguage(String lang){lockPrefs().edit().putBoolean("hindi","hi".equals(lang)).apply();}
         @JavascriptInterface public void widget(String json){
             if(json.length()>4096)return;
@@ -357,8 +540,16 @@ public class MainActivity extends Activity {
             if(!authorized())return;
             SharedPreferences.Editor e=livePrefs().edit().putBoolean("enabled",enabled&&receiveGranted());
             if(!enabled)e.remove("pending");e.apply();
+            runOnUiThread(() -> observeInbox(enabled && authorized() && receiveGranted() && smsGranted()));
         }
         @JavascriptInterface public boolean consumeLive(){return livePrefs().getLong("pending",0)>0;}
+        @JavascriptInterface public void acknowledgeInbox(long started){
+            if (!authorized()) return;
+            synchronized (SmsReceiver.class) {
+                if (livePrefs().getLong("pending",0) <= started)
+                    livePrefs().edit().remove("pending").apply();
+            }
+        }
         @JavascriptInterface public void scanAsync(long since){
             if(!authorized()){callback("smsFailed",JSONObject.quote("Unlock Bachat first"));return;}
             if(!scanning.compareAndSet(false,true)){callback("smsFailed",JSONObject.quote("Inbox scan already running"));return;}
@@ -372,7 +563,7 @@ public class MainActivity extends Activity {
         }
         private int readSms(long since) throws Exception {
             if(!smsGranted())throw new SecurityException();
-            long started=System.currentTimeMillis();
+
             int checked=0;
             JSONArray list=new JSONArray();
             try(Cursor c=getContentResolver().query(Telephony.Sms.Inbox.CONTENT_URI,
@@ -398,7 +589,7 @@ public class MainActivity extends Activity {
                 }
                 if(!authorized())throw new InterruptedException();
                 if(list.length()>0)callback("smsBatch",list.toString());
-                if(livePrefs().getLong("pending",0)<=started)livePrefs().edit().remove("pending").apply();
+
             }
             return checked;
         }
@@ -412,7 +603,17 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void scheduleReminders(String data){
             if(!authorized())throw new IllegalStateException("Unlock Bachat first");
-            try { ReminderScheduler.replace(getApplicationContext(),data); }
+            try {
+                if(lockOn() || lockPrefs().getBoolean("privateNotifications",true)){
+                    JSONArray jobs=new JSONArray(data);
+                    for(int i=0;i<jobs.length();i++){
+                        JSONObject job=jobs.getJSONObject(i);
+                        job.put("title","Bachat reminder");job.put("message","Payment reminder · open Bachat");
+                    }
+                    data=jobs.toString();
+                }
+                ReminderScheduler.replace(getApplicationContext(),data);
+            }
             catch(Exception e){ callback("nativeNotice",JSONObject.quote("Reminders could not be scheduled.")); }
         }
         @JavascriptInterface public void exportFile(String filename,String text,String type) {
@@ -449,11 +650,25 @@ public class MainActivity extends Activity {
         if(code==AUTH){
             authenticating=false;
             if(result==RESULT_OK){
+                try{if(ledgerVersion()==3)unlockVault();}
+                catch(Exception e){unlocked=false;setCover(true);callback("lockNotice",JSONObject.quote("Could not unlock the protected ledger. Try again."));return;}
+                if(lockRequest==5||lockRequest==6){
+                    try{changeVault(lockRequest==5);callback("protectionResult","true");}
+                    catch(Exception e){callback("protectionResult","false");}
+                }
+                if(lockRequest==3||lockRequest==4){
+                    boolean strong=lockRequest==3;
+                    // Keep the existing key and file if generation or encryption fails.
+                    new Thread(()->{
+                        try{migrateProtection(strong);callback("protectionResult","true");}
+                        catch(Exception e){callback("protectionResult","false");}
+                    }).start();
+                }
                 if(lockRequest==1||lockRequest==2)lockPrefs().edit().putBoolean("lock",lockRequest==1).commit();
                 unlocked=true;
-                applySecurity();setCover(false);updateLockWidget();
+                applySecurity();setCover(false);loadApp();updateLockWidget();
                 if(lockOn())((android.app.NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel("BachatDaily".hashCode());
-                callback("lockChanged",String.valueOf(lockOn()));callback("nativeResume","null");
+                if(lockRequest==1||lockRequest==2)callback("lockChanged",String.valueOf(lockOn()));callback("nativeResume","null");
             }else {
                 if(lockOn()&&!unlocked)setCover(true);else setCover(false);
                 callback("lockNotice",JSONObject.quote("Authentication cancelled."));
