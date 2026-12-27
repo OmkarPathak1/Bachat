@@ -178,8 +178,11 @@ assert.equal(run("calendarEvents('2027-01-08','2027-01-08').length"),3);
 let jobs7=run("plannerReminderJobs(new Date(2027,0,1,8))");assert.equal(jobs7.length,3);assert.ok(jobs7.every(x=>new Date(x.at).getHours()===10&&new Date(x.at).getMinutes()===30));assert.ok(jobs7.some(x=>x.id.endsWith("-0")));assert.ok(jobs7.some(x=>x.id.endsWith("-7")));
 assert.equal(run("plannerReminderJobs(new Date(2027,0,8,11)).length"),0);
 assert.equal(run("plannerEventAmount(planning().items[0])"),500000);
-let msg7=run("buildReminderMessage(planning().items[0])");assert.ok(msg7.includes("Example person")&&msg7.includes("5,000")&&msg7.includes("2027"));assert.ok(!msg7.includes("1234")&&!msg7.includes("10000"));
-run("settlePlanner('lent-1')");assert.equal(run("planning().items[0].paid"),true);assert.equal(run("plannerReminderJobs(new Date(2027,0,1,8)).length"),0);assert.equal(run("total()"),1000000);assert.equal(run("S.transactions.length"),0);run("settlePlanner('lent-1',true)");assert.equal(run("plannerReminderJobs(new Date(2027,0,1,8)).length"),3);
+let msg7=run("buildReminderMessage(planning().items[0])");(async()=>{
+context.themedConfirm=async()=>true;
+await run("settlePlanner('lent-1')");assert.equal(run("planning().items[0].paid"),true);assert.equal(run("plannerReminderJobs(new Date(2027,0,1,8)).length"),0);assert.equal(run("total()"),1000000);assert.equal(run("S.transactions.length"),0);await run("settlePlanner('lent-1',true)");assert.equal(run("plannerReminderJobs(new Date(2027,0,1,8)).length"),3);
+assert.ok(msg7.includes("Example person")&&msg7.includes("5,000")&&msg7.includes("2027"));assert.ok(!msg7.includes("1234")&&!msg7.includes("10000"));
+
 assert.throws(()=>run("validate({...S,finance:{...S.finance,items:[{...planning().items[0],reminderOffsets:[99]}]}})"));
 assert.throws(()=>run("validate({...S,finance:{...S.finance,items:[{...planning().items[0],reminderTime:'29:70'}]}})"));
 same(run("reminderOffsets({kind:'lent'})"),[7,1,0]);same(run("reminderOffsets({kind:'loan'})"),[7,1]);
@@ -215,4 +218,17 @@ run("deleteTransaction(S.transactions.find(t=>t.id==='existing8'))");assert.equa
 run("validate(JSON.parse(JSON.stringify(S)))");assert.throws(()=>run("validate({...S,refinement:{...data8(),loans:[]}})"));
 for(const p of ["appearance","dashboard","inbox","health","reconcile","loans","recycle","widgets","quality","home","tools"]){run(`page="${p}";render()`);assert.ok(stub.innerHTML.includes("<main"),p);assert.ok(stub.innerHTML.length>500,p)}
 console.log("PASS: principal/repayment accounting, duplicate prevention, linked SMS preservation, undo, reconciliation, structural validation, personal tools, widget and dashboard settings, recovery and screen rendering.");
-(async()=>{let encrypted=await run("encryptBackup(JSON.stringify(P),'test-passphrase-only')");assert.equal(JSON.parse(encrypted).format,"bachat-encrypted-1");assert.ok(!encrypted.includes("Example stream"));context.enc=encrypted;assert.equal(await run("decryptBackup(enc,'test-passphrase-only')"),run("JSON.stringify(P)"));await assert.rejects(run("decryptBackup(enc,'wrong-passphrase')"));console.log("PASS: encrypted backup round-trip, wrong-passphrase rejection, ciphertext does not expose test merchant.")})().catch(e=>{console.error(e);process.exitCode=1});
+run(`S=fresh();S.setup=true;S.accounts=[{id:"a",name:"Bank",type:"bank",opening:100000,since:addDays(day(),-30),last4:"1234",sender:"HDFCBK"}];
+S.transactions=[{id:"e",type:"expense",amount:10000,account:"a",date:day(),category:"Food & dining",note:"Lunch",splits:[{category:"Groceries",amount:6000},{category:"Other",amount:4000}]}];`);
+assert.equal(run("categorySpend(S.transactions,'Groceries')"),6000);
+assert.equal(run("sum(S.transactions,'expense')"),10000);
+run(`S.transactions.push({id:"r",type:"income",amount:2000,account:"a",date:day(),category:"Other",note:"Refund",refundOf:"e"})`);
+assert.equal(run("sum(S.transactions,'expense')"),8000);assert.equal(run("sum(S.transactions,'income')"),0);
+assert.equal(run("balance(acct('a'))"),92000);
+context.csv="date,type,amount,category,description\n"+run("day()")+',expense,12.50,Other,"Shop, local"';
+assert.equal(run("parseStatementCSV(csv)[0].amount"),1250);
+context.badCSV="date,type,amount,category,description\n"+run("day()")+",expense,-1,Other,Shop";
+assert.throws(()=>run("parseStatementCSV(badCSV)"));
+assert.equal(run("cashForecast().liquid"),92000);
+console.log("PASS: split allocation, refund totals, CSV validation and forecast.");
+let encrypted=await run("encryptBackup(JSON.stringify(P),'test-passphrase-only')");assert.equal(JSON.parse(encrypted).format,"bachat-encrypted-1");assert.ok(!encrypted.includes("Example stream"));context.enc=encrypted;assert.equal(await run("decryptBackup(enc,'test-passphrase-only')"),run("JSON.stringify(P)"));await assert.rejects(run("decryptBackup(enc,'wrong-passphrase')"));console.log("PASS: encrypted backup round-trip, wrong-passphrase rejection, ciphertext does not expose test merchant.")})().catch(e=>{console.error(e);process.exitCode=1});
