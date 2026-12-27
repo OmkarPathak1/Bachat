@@ -1,6 +1,7 @@
 package in.bachat.app;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.Context;
@@ -184,10 +185,14 @@ public class MainActivity extends Activity {
         applySecurity();
         setCover(lockOn());
         web.loadUrl("file:///android_asset/index.html");
+        registerLiveReceiver();
+        liveRegistered=true;
+    }
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    private void registerLiveReceiver(){
         IntentFilter filter=new IntentFilter(SmsReceiver.EVENT);
         if(Build.VERSION.SDK_INT>=33)registerReceiver(liveReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
         else registerReceiver(liveReceiver, filter, getPackageName()+".permission.INTERNAL_EVENT", null);
-        liveRegistered=true;
     }
     private void installShortcuts(){
         try{
