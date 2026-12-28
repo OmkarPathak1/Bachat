@@ -28,6 +28,7 @@ jobs:
           node tests/engine.cjs
           node tests/storage.cjs
           node tests/live.cjs
+          node tests/insights.cjs
 
   android:
     name: Android Build

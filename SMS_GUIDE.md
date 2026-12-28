@@ -7,6 +7,14 @@
 3. Build the same APK variant with the existing signing key. The application ID and ledger format are unchanged, and v1.0.3 uses versionCode 12. Install as an update. If Android refuses the update, stop and verify signing; do not uninstall and lose the existing ledger.
 4. Open Settings → Bank SMS (or the Home Bank SMS shortcut). Grant SMS reading permission, scan the inbox, and inspect diagnostics. Optional live reception needs its separate RECEIVE_SMS permission. A system installer restriction can prevent permission grants even with correct source code.
 
+## Find accounts during setup
+
+For INR profiles on Android, choose **Find accounts from SMS** or enter accounts manually. The optional search reads 90 days of local SMS, with a separate option to search 365 days. It uses the same parser as Smart SMS. Selecting accounts does not import payments or enable live reception.
+
+Check the sender, last four digits and date. An unfamiliar sender ID can appear instead of a bank name. A masked suffix is not unique, so two accounts at one bank with identical endings may need manual setup. Card-only alerts, ambiguous account numbers and alerts linked to another profile are excluded from bank suggestions.
+
+The latest recognized alert by receipt time can suggest an editable starting balance. If it has no clear balance or equally recent alerts disagree, enter the balance manually. Delayed alerts may be out of date. Verify the amount before saving. A balance-only message can suggest an account without creating a payment. Linking an existing account never replaces its balance.
+
 ## Configure your banks
 
 In Accounts, tap an account and enter the masked last four digits and the bank's SMS sender (e.g. IDFCFB for a sender such as JD-IDFCFB-S, HDFCBK for AD-HDFCBK-S). The parser normalises telecom prefixes and suffixes. The identifiers are examples, verify your sender. For Digital Rupee create a Digital wallet, give it a name, enter its current balance and link the actual sender. Without an account suffix the wallet alert stays in manual review.

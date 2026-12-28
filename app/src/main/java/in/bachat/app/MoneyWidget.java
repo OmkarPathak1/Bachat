@@ -33,7 +33,8 @@ public class MoneyWidget extends AppWidgetProvider {
             case "rose": background=R.drawable.widget_rose; break;
         }
         v.setInt(R.id.panel,"setBackgroundResource",background);
-        v.setTextViewText(R.id.brand,data.optString("brand","bachat."));
+        v.setTextViewText(R.id.brand,data.optString("brand","Bachat"));
+        if(!small)v.setTextViewText(R.id.context_label,data.optString("context",""));
         v.setTextViewText(R.id.amount,data.optString("amount","Open Bachat"));
         v.setOnClickPendingIntent(R.id.panel,tap(c,"home"));
         if(!small){
