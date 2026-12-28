@@ -34,10 +34,10 @@ assert.equal(run("total()"),2139925);
 assert.equal(run(`importMessages([{body:${JSON.stringify(msg)},sender:"HDFCBK",date:Date.now()}],false).newCount`),0);
 assert.equal(run(`importMessages([{body:"INR 70 debited from A/c XX1234",sender:"HDFCBK",date:Date.now()-86400000}],false).newCount`),0);
 run("S.settings.autoApply=true");
-assert.equal(run(`importMessages([{body:"INR 750 credited to A/c XX1234",sender:"HDFCBK",date:Date.now()}],true).auto`),1);
+assert.equal(run(`importMessages([{body:"INR 750 credited to A/c XX1234",sender:"HDFCBK",date:Date.now()}],true).auto`),0);
 assert.equal(run(`importMessages([{body:"INR 750 credited to A/c XX1234. Thank you.",sender:"HDFCBK",date:Date.now()}],true).auto`),0);
-assert.equal(run("total()"),2214925);
-run("save()");assert.equal(run("JSON.stringify(load())"),run("JSON.stringify(S)"));
+assert.equal(run("total()"),2139925);
+run("S.settings.autoApply=false;save()");assert.equal(run("JSON.stringify(load())"),run("JSON.stringify(S)"));
 assert.throws(()=>run("validate({...S,accounts:[...S.accounts,{...S.accounts[0]}]})"));
 assert.throws(()=>run("validate({...S,transactions:[...S.transactions,{...S.transactions[0],id:'bad',account:'missing'}]})"));
 for(const p of ["home","ledger","accounts","reports","payments","settings","sms","budgets"]){run(`page="${p}";render()`);assert.ok(stub.innerHTML.includes("<main"),p);assert.ok(stub.innerHTML.length>500,p)}
@@ -49,10 +49,11 @@ run("handle('more')");assert.equal((stub.innerHTML.match(/data-action="editTx:/g
 run("page='home';render()");assert.ok(stub.innerHTML.includes("Spent in 7 days"));assert.equal((stub.innerHTML.match(/class="daybar"/g)||[]).length,7);
 run("step=0;renderSetup()");assert.ok(stub.innerHTML.includes('id="customCount"'));
 console.log("PASS: 10,000-entry ledger pagination, dashboard chart, onboarding markup");
+const savedBeforeDemo=run("load().transactions.length");
 run("S=fresh();demo();save()");
 assert.ok(stub.innerHTML.includes("Exit without saving"));
 assert.equal(run("S.transactions.length"),8);
-assert.equal(run("load().transactions.length"),5);
+assert.equal(run("load().transactions.length"),savedBeforeDemo);
 assert.equal(run("widgetData().amount"),"₹ •••••");
 run("S.settings.shareWidget=true");assert.equal(run("widgetData().amount"),run("money(total())"));
 run("S.settings.mask=true");assert.equal(run("widgetData().amount"),"₹ •••••");
@@ -231,4 +232,46 @@ context.badCSV="date,type,amount,category,description\n"+run("day()")+",expense,
 assert.throws(()=>run("parseStatementCSV(badCSV)"));
 assert.equal(run("cashForecast().liquid"),92000);
 console.log("PASS: split allocation, refund totals, CSV validation and forecast.");
-let encrypted=await run("encryptBackup(JSON.stringify(P),'test-passphrase-only')");assert.equal(JSON.parse(encrypted).format,"bachat-encrypted-1");assert.ok(!encrypted.includes("Example stream"));context.enc=encrypted;assert.equal(await run("decryptBackup(enc,'test-passphrase-only')"),run("JSON.stringify(P)"));await assert.rejects(run("decryptBackup(enc,'wrong-passphrase')"));console.log("PASS: encrypted backup round-trip, wrong-passphrase rejection, ciphertext does not expose test merchant.")})().catch(e=>{console.error(e);process.exitCode=1});
+let encrypted=await run("encryptBackup(JSON.stringify(P),'test-passphrase-only')");assert.equal(JSON.parse(encrypted).format,"bachat-encrypted-1");assert.ok(!encrypted.includes("Example stream"));context.enc=encrypted;assert.equal(await run("decryptBackup(enc,'test-passphrase-only')"),run("JSON.stringify(P)"));await assert.rejects(run("decryptBackup(enc,'wrong-passphrase')"));console.log("PASS: encrypted backup round-trip, wrong-passphrase rejection, ciphertext does not expose test merchant.")
+// Recovery must validate the complete prospective ledger before changing balances or history.
+run(`S=fresh();S.setup=true;S.accounts=[{id:"a",name:"Bank",type:"bank",opening:100000,since:day()}];
+ data8().trash=[{profile:P.active,tx:{id:"bad",type:"income",amount:500,account:"a",date:day(),category:"Other",note:"Bad refund",refundOf:"missing"},keys:[],at:Date.now()}];`);
+const beforeRestore=run("JSON.stringify(S)");
+assert.throws(()=>run("undoDelete({...data8().trash[0],profile:P.active})"));
+assert.equal(run("JSON.stringify(S)"),beforeRestore);
+run('delete data8().trash[0].tx.refundOf;undoDelete({...data8().trash[0],profile:P.active})');
+assert.equal(run("S.transactions.length"),1);assert.equal(run("data8().trash.length"),0);
+run('S.settings.autoApply=true;candidates=[]');
+assert.equal(run('importMessages([{body:"INR 20 credited to A/c XX1234",sender:"HDFCBK",date:Date.now()}],true).auto'),0);
+console.log("PASS: invalid recovery is atomic and legacy SMS auto-add cannot post.");
+
+})().catch(e=>{console.error(e);process.exitCode=1});
+// Imported diagnostic values must never become executable markup.
+run(`{
+ const prior=S.settings.smsLast,priorDiagnostics=diagnostics;
+ diagnostics={};
+ S.settings.smsLast={time:123,read:"<b>untrusted</b>",review:3,
+  reasons:{"<i>reason</i>":"<b>untrusted</b>","Skipped":2},error:"<img>"};
+ const normalized=normalizeSmsStats(S.settings.smsLast),markup=smsStats();
+ if(normalized.read!==0||normalized.reasons.Skipped!==2||markup.includes("<b>untrusted</b>")||
+    markup.includes("<img>")||!markup.includes("&lt;img&gt;"))throw Error("Unsafe SMS diagnostics");
+ const copy=fresh();copy.settings.smsLast=S.settings.smsLast;validate(copy);
+ if(copy.settings.smsLast.read!==0||Object.hasOwn(copy.settings.smsLast.reasons,"<i>reason</i>"))
+   throw Error("Unsafe imported diagnostics");
+ S.settings.smsLast=prior;diagnostics=priorDiagnostics;
+}`);
+assert.throws(()=>run(`validateRefundTotals([
+ {id:"e",type:"expense",amount:100},
+ {id:"r1",type:"income",amount:60,refundOf:"e"},
+ {id:"r2",type:"income",amount:41,refundOf:"e"}])`));
+assert.throws(()=>run(`validateRefundTotals([{id:"r",type:"income",amount:1,refundOf:"missing"}])`));
+run(`validateRefundTotals([{id:"r",type:"income",amount:100,refundOf:"e"},{id:"e",type:"expense",amount:100}])`);
+run(`{
+ const entries=[];
+ for(let i=0;i<20000;i++){
+  entries.push({id:"e"+i,type:"expense",amount:100});
+  entries.push({id:"r"+i,type:"income",amount:100,refundOf:"e"+i});
+ }
+ validateRefundTotals(entries);
+}`);
+console.log("PASS: untrusted SMS diagnostics, refund link validation and 40,000-entry refund indexing.");

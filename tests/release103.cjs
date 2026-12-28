@@ -54,7 +54,7 @@ const path=require("node:path");
   assert.deepEqual(await p.evaluate(()=>{
    let msg={id:"2",body:"INR 101 debited from A/c XX1234",sender:"HDFCBK",date:Date.now()-1000};
    return [importMessages([msg],true).auto,importMessages([msg],true).duplicates,importMessages([{...msg,id:"3",date:msg.date+1}],true).newCount]
-  }),[1,1,1]);
+  }),[0,1,1]);
   assert.deepEqual(errors,[]);console.log("PASS: card partial payment, reminders, controls, avatar, frozen FX amounts, SMS reconciliation, rescan and distinct alerts.");
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

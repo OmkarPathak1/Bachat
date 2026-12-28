@@ -95,7 +95,7 @@ Bachat uses a local rule-based parser to identify supported Indian bank transact
 - Bank-specific handling includes IDFC FIRST and HDFC examples, with support for common formats from SBI, ICICI, Axis, Kotak and other banks.
 - Optional inbox scanning, manual parser testing, sender/account matching and merchant category hints.
 - A review queue for uncertain messages, safeguards against historical double counting, duplicate fingerprints and potential transfer matching.
-- Optional automatic posting of narrowly defined high-confidence alerts. When the app is closed, new messages can flag an inbox scan for the next launch or resume; they do not continuously update the closed ledger.
+- SMS alerts require explicit approval before posting, including high-confidence matches. When the app is closed, new messages can flag an inbox scan for the next launch or resume; they do not continuously update the closed ledger.
 
 SMS permissions and live reception depend on Android and the installer. The parser cannot verify a message's authenticity or guarantee that every bank format is recognised. Always reconcile significant discrepancies against your bank statement.
 
