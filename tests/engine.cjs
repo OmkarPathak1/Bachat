@@ -59,7 +59,7 @@ run("S.settings.shareWidget=true");assert.equal(run("widgetData().amount"),run("
 run("S.settings.mask=true");assert.equal(run("widgetData().amount"),"₹ •••••");
 run("S.settings.mask=false;S.settings.nick='A&B';S.settings.noChart=true;render()");
 assert.ok(stub.innerHTML.includes("A&amp;B"));
-assert.ok(stub.innerHTML.includes('hiddenPart'));
+assert.ok(!stub.innerHTML.includes('daybar'));
 assert.equal(run("validate(JSON.parse(JSON.stringify(S))).settings.nick"),"A&B");
 run("filters={star:true};ledger()");assert.equal(run("filtered.length"),1);
 run("filters={order:'high',max:50000};ledger()");assert.equal(run("filtered[0].amount"),42000);
@@ -111,14 +111,14 @@ assert.equal(result.old,1);assert.equal(result.auto,0);assert.throws(()=>run("re
 run("candidates=[]");
 assert.equal(run(`importMessages([{body:"INR 765 credited to A/c XX2222",sender:"FAKEBANK",date:Date.now()}],true).auto`),0);
 assert.equal(run("candidates[0].safe"),false);
-assert.ok(run("smsPage()").includes("Diagnostics"));
+assert.ok(run("smsPage()").includes("Scan details"));
 assert.ok(run("smsPage()").includes("Smart SMS"));
 console.log("PASS: 9 anonymised bank/wallet templates; exact IDFC/HDFC reference pairing, historical protection, rejected message reasons, spoofed sender review, migration-safe duplicate fingerprints");
 // Profile registry regression: migrate legacy storage and keep separate ledgers.
 run(`S=fresh();S.setup=true;S.accounts=[{id:"b1",name:"HDFC",type:"bank",opening:150000,since:addDays(day(),-5),sinceMs:Date.now()-432000000,last4:"1234",sender:"HDFCBK"}];S.transactions=[{id:"t1",type:"expense",amount:5000,account:"b1",to:null,date:day(),category:"Other",note:"Synthetic",sms:"known-fingerprint"}];S.autopays=[{id:"plan1",name:"Test",amount:2000,account:"b1",category:"Other",start:addDays(day(),10),end:addDays(day(),20),frequency:"monthly",paid:[]}];P=packageProfiles(S)`);
 const legacy=run("JSON.stringify(S)");store.delete("bachat.profiles.v1");store.set("bachat.v1",legacy);
 run("P=loadProfiles();S=activeProfile().ledger;save();page='profile';render()");
-assert.equal(run("total()"),145000);assert.ok(stub.innerHTML.includes("Refresh &amp; scan"));
+assert.equal(run("total()"),145000);assert.ok(stub.innerHTML.includes("Your profiles"));assert.ok(!stub.innerHTML.includes("Refresh &amp; scan"));
 const initialId=run("P.active");
 run(`let business=newProfile("Business","business");P.profiles.push(business);switchProfile(business.id)`);
 assert.equal(run("S.accounts.length"),0);assert.equal(run("acrossProfileSeen({fingerprint:'known-fingerprint'})"),true);
@@ -192,7 +192,7 @@ run(`let originalInput={value:"3"},originalForm={isConnected:true,elements:{name
 assert.equal(run("accentOptions().length"),5);run("S.settings.accent='ocean';S.settings.theme='dark';save()");assert.equal(run("widgetData().accent"),"ocean");assert.equal(run("load().settings.accent"),"ocean");assert.equal(run("load().settings.theme"),"dark");
 for(const p of ["payments","planner","receivables","tools","calculator","guide","theme","more","profile","home"]){run(`page="${p}";calMonth="2027-01";calDay="2027-01-08";render()`);assert.ok(stub.innerHTML.includes("<main"),p);assert.ok(stub.innerHTML.length>500,p)}
 run("page='payments';render()");assert.ok(stub.innerHTML.includes("Example person"));assert.ok(stub.innerHTML.includes("Internet"));assert.ok(stub.innerHTML.includes("sharePlan:lent-1"));assert.ok(stub.innerHTML.includes("Mark received"));assert.ok(stub.innerHTML.includes("calDots"));
-run("page='tools';render()");assert.ok(stub.innerHTML.includes("Calculator"));assert.ok(stub.innerHTML.includes("App walkthrough"));
+run("page='tools';render()");assert.ok(stub.innerHTML.includes("Calculator"));assert.ok(stub.innerHTML.includes("EMI estimate"));
 run("page='guide';guideIndex=9;render()");assert.ok(stub.innerHTML.includes("Step 10 of 10"));assert.ok(stub.innerHTML.includes("Finish"));assert.equal(run("guideSteps().length"),10);
 run("page='theme';render()");assert.ok(stub.innerHTML.includes("Ocean blue"));assert.ok(stub.innerHTML.includes("Dusty rose"));
 console.log("PASS: combined calendar dates and direction, lending due-day/time alerts, settlement without ledger posting, sharing message, legacy reminder defaults, invalid backup validation, calculator input return, five persisted themes and walkthrough screen rendering.");
@@ -244,6 +244,24 @@ assert.equal(run("S.transactions.length"),1);assert.equal(run("data8().trash.len
 run('S.settings.autoApply=true;candidates=[]');
 assert.equal(run('importMessages([{body:"INR 20 credited to A/c XX1234",sender:"HDFCBK",date:Date.now()}],true).auto'),0);
 console.log("PASS: invalid recovery is atomic and legacy SMS auto-add cannot post.");
+same(run("monthlyDays(31,'2028-01-01','2028-03-31')"),["2028-01-31","2028-02-29","2028-03-31"]);
+same(run("monthlyDays(0,'2028-01-01','2028-03-31')"),[]);
+assert.equal(run("currencyText(123450,'USD')"),"$1,234.50");
+run("S.settings.currency='USD';S.settings.rates={USD:80}");
+assert.equal(run("money(800000)"),"$100");
+assert.throws(()=>run("validateCard({statementDay:32})"));
+assert.equal(run("calendarEvents('2028-02-01','2028-02-29',{...S,accounts:[{id:'card',name:'Card',type:'card',statementDay:31,dueDay:15}],transactions:[]}).filter(e=>e.type==='cardCycle').length"),2);
+console.log("PASS: monthly card cycles, short months and currency display.");
+run(`S=fresh();S.setup=true;S.settings.baseCurrency="USD";S.settings.currency="USD";S.settings.rates={EUR:1.1};
+ S.accounts=[{id:"usd",name:"US",type:"bank",opening:10000,since:day()},{id:"eur",name:"Europe",type:"bank",currency:"EUR",opening:11000,openingUnits:10000,openingRate:1.1,since:day()}];`);
+assert.equal(run("rateFor('USD')"),1);assert.equal(run("foreign(S.accounts[0])"),false);
+assert.equal(run("foreign(S.accounts[1])"),true);assert.equal(run("money(total())"),"$210");
+assert.equal(run("validate(JSON.parse(JSON.stringify(S))).settings.baseCurrency"),"USD");
+assert.equal(run("rateFor('EUR')"),1.1);
+assert.equal(run("baseCurrency({settings:{currency:'USD'}})"),"INR");
+console.log("PASS: independent USD base, foreign rates and legacy INR compatibility.");
+
+
 
 })().catch(e=>{console.error(e);process.exitCode=1});
 // Imported diagnostic values must never become executable markup.

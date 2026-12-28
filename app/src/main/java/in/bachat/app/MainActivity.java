@@ -36,6 +36,12 @@ import java.io.*;
 import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
+    // Compile once for long history scans. Matching only selects candidates for local parsing.
+    private static final java.util.regex.Pattern SMS_INR = java.util.regex.Pattern.compile("\\binr|\\brs\\.?|₹|\\brupees?\\b");
+    private static final java.util.regex.Pattern SMS_SECRET = java.util.regex.Pattern.compile("\\b(?:otp|one.time password|verification code)\\b");
+    private static final java.util.regex.Pattern SMS_BALANCE = java.util.regex.Pattern.compile("\\b(?:avl|avbl|avlbl|avlb|avail|available|current|closing|new|remaining|clear|net)?\\.?\\s{0,5}bal(?:ance)?\\b");
+    private static final java.util.regex.Pattern SMS_ACCOUNT = java.util.regex.Pattern.compile("\\b(?:a[./-]?c|acct|account)\\s*(?:no\\.?|ending(?: in| with)?)?\\s*[:#.-]?\\s*[x*•0-9 -]{0,30}[0-9]{4}");
+    private static final java.util.regex.Pattern SMS_FOREIGN = java.util.regex.Pattern.compile("\\b(?:usd|eur|gbp|aed|cad|aud)\\b|[$€£]");
     private WebView web;
     private FrameLayout content,appRoot;
     private String currentTheme="light";
@@ -43,6 +49,7 @@ public class MainActivity extends Activity {
     private LinearLayout lockCover;
     private TextView lockTitle,lockHint;
     private Button lockButton;
+    private TextView lockBrand;
     private volatile boolean unlocked=false;
     private boolean appLoaded=false;
     private void loadApp() {
@@ -179,15 +186,25 @@ public class MainActivity extends Activity {
         lockCover=new LinearLayout(this);
         lockCover.setOrientation(LinearLayout.VERTICAL);
         lockCover.setGravity(Gravity.CENTER);
-        lockCover.setPadding(dp(24),dp(24),dp(24),dp(24));
-        lockCover.setBackgroundColor(0xFFF6F6F3);
+        lockCover.setPadding(dp(32),dp(24),dp(32),dp(24));
         lockCover.setClickable(true);
-        TextView logo=new TextView(this);logo.setText("bachat.");logo.setTextSize(34);logo.setTextColor(0xFF191A17);logo.setTypeface(null,android.graphics.Typeface.BOLD);
-        lockTitle=new TextView(this);lockTitle.setTextSize(24);lockTitle.setTextColor(0xFF191A17);lockTitle.setPadding(0,dp(18),0,0);
-        lockHint=new TextView(this);lockHint.setTextSize(15);lockHint.setTextColor(0xFF555555);lockHint.setGravity(Gravity.CENTER);lockHint.setPadding(0,dp(8),0,dp(20));
+        lockBrand=new TextView(this);lockBrand.setText("bachat.");lockBrand.setTextSize(32);
+        lockBrand.setGravity(Gravity.CENTER);lockBrand.setTypeface(null,android.graphics.Typeface.BOLD);
+        lockTitle=new TextView(this);lockTitle.setTextSize(24);lockTitle.setGravity(Gravity.CENTER);
+        lockTitle.setTypeface(null,android.graphics.Typeface.BOLD);lockTitle.setPadding(0,dp(24),0,0);
+        lockHint=new TextView(this);lockHint.setTextSize(15);lockHint.setGravity(Gravity.CENTER);
+        lockHint.setPadding(0,dp(8),0,dp(24));
         currentAccent=safeAccent(lockPrefs().getString("accent","sun"));
-        lockButton=new Button(this);lockButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accentColor(currentAccent)));lockButton.setTextColor(0xFF191A17);lockButton.setOnClickListener(v->authenticate(0));
-        android.widget.ImageView pig=new android.widget.ImageView(this);pig.setImageResource(R.drawable.ic_bachat);pig.setContentDescription("Bachat");lockCover.addView(pig,new LinearLayout.LayoutParams(dp(80),dp(80)));lockCover.addView(logo);lockCover.addView(lockTitle);lockCover.addView(lockHint);lockCover.addView(lockButton,new LinearLayout.LayoutParams(-1,dp(52)));
+        lockButton=new Button(this);lockButton.setAllCaps(false);
+        lockButton.setOnClickListener(v->authenticate(0));
+        android.widget.ImageView pig=new android.widget.ImageView(this);
+        pig.setImageResource(R.drawable.ic_bachat);pig.setContentDescription("Bachat");
+        lockCover.addView(pig,new LinearLayout.LayoutParams(dp(76),dp(76)));
+        lockCover.addView(lockBrand,new LinearLayout.LayoutParams(-1,-2));
+        lockCover.addView(lockTitle,new LinearLayout.LayoutParams(-1,-2));
+        lockCover.addView(lockHint,new LinearLayout.LayoutParams(-1,-2));
+        lockCover.addView(lockButton,new LinearLayout.LayoutParams(-1,dp(54)));
+        styleLockCover();setThemeMode(lockPrefs().getString("theme","light"));
         content.addView(lockCover,new FrameLayout.LayoutParams(-1,-1));
         if(Build.VERSION.SDK_INT>=30){
             getWindow().setDecorFitsSystemWindows(false);
@@ -247,19 +264,35 @@ public class MainActivity extends Activity {
         }
     }
     private String privateWidgetData(){
-        return "{\"accent\":\""+safeAccent(currentAccent)+"\",\"amount\":\"₹ •••••\",\"brand\":\"bachat. · Private\"}";
+        return "{\"accent\":\""+safeAccent(currentAccent)+"\",\"amount\":\"₹ •••••\",\"brand\":\"Private\"}";
+    }
+    private void styleLockCover(){
+        if(lockCover==null)return;
+        boolean dark=!"light".equals(currentTheme);
+        lockCover.setBackgroundColor("amoled".equals(currentTheme)?0xFF000000:dark?0xFF181C1E:0xFFF6F6F3);
+        int ink=dark?0xFFF1F2EF:0xFF191A17;
+        lockBrand.setTextColor(ink);lockTitle.setTextColor(ink);
+        lockHint.setTextColor(dark?0xFFB8BDBB:0xFF555555);
+        android.graphics.drawable.GradientDrawable shape=new android.graphics.drawable.GradientDrawable();
+        shape.setColor(accentColor(currentAccent));shape.setCornerRadius(dp(18));
+        lockButton.setBackgroundTintList(null);
+        lockButton.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x33000000),shape,null));
+        lockButton.setTextColor(0xFF191A17);
+        lockButton.setStateListAnimator(null);
     }
     private void setAccentMode(String v){
         String accent=safeAccent(v);
         if(accent.equals(currentAccent))return;
         currentAccent=accent;
         lockPrefs().edit().putString("accent",accent).apply();
-        if(lockButton!=null)lockButton.setBackgroundTintList(android.content.res.ColorStateList.valueOf(accentColor(accent)));
+        styleLockCover();
         updateLockWidget();
     }
     private void setThemeMode(String theme){
         if(!theme.equals("dark")&&!theme.equals("amoled"))theme="light";
-        if(theme.equals(currentTheme))return;currentTheme=theme;
+        lockPrefs().edit().putString("theme",theme).apply();
+        if(theme.equals(currentTheme))return;currentTheme=theme;styleLockCover();
         boolean dark=!theme.equals("light");
         int color=theme.equals("amoled")?0xFF000000:dark?0xFF17191B:0xFFF6F6F3;
         if(appRoot!=null)appRoot.setBackgroundColor(color);
@@ -489,6 +522,16 @@ public class MainActivity extends Activity {
             if(authorized())lockPrefs().edit().putBoolean("privateNotifications",enabled).apply();
         }
         @JavascriptInterface public String startRoute(){return route();}
+        @JavascriptInterface public String appVersion(){
+            try{return getPackageManager().getPackageInfo(getPackageName(),0).versionName;}
+            catch(Exception e){return "Unknown";}
+        }
+        @JavascriptInterface public void touchFeedback(){
+            runOnUiThread(()->{
+                if(authorized() && web!=null && web.hasWindowFocus())
+                    web.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+            });
+        }
         @JavascriptInterface public void theme(String mode){runOnUiThread(()->setThemeMode(mode));}
         @JavascriptInterface public void accent(String mode){runOnUiThread(()->setAccentMode(mode));}
         @JavascriptInterface public void shareReminder(String text){
@@ -576,7 +619,10 @@ public class MainActivity extends Activity {
                     if(body!=null&&sender!=null&&body.length()<=4096){
                         // Broad candidate filter; parser decides whether the message is a completed transaction.
                         String lower=body.toLowerCase(java.util.Locale.ROOT);
-                        if(lower.matches("(?s).*(?:\\binr\\s*|\\brs\\.?\\s*|₹|\\brupees?\\s*).*" ) && !lower.matches("(?s).*\\b(?:otp|one.time password|verification code)\\b.*")){
+                        boolean candidate = SMS_INR.matcher(lower).find()
+                                || (SMS_BALANCE.matcher(lower).find() && SMS_ACCOUNT.matcher(lower).find()
+                                    && !SMS_FOREIGN.matcher(lower).find());
+                        if(candidate && !SMS_SECRET.matcher(lower).find()){
                             JSONObject item=new JSONObject();
                             item.put("id",c.getString(0));item.put("sender",sender);item.put("body",body);item.put("date",c.getLong(3));list.put(item);
                         }
