@@ -26,7 +26,7 @@ public final class SmsReceiver extends BroadcastReceiver {
                 if (part != null && part.getMessageBody() != null) body.append(part.getMessageBody());
             String text = body.toString().toLowerCase(java.util.Locale.ROOT);
             if (text.length() <= 4096 && text.matches("(?s).*(?:\\binr\\s*|\\brs\\.?\\s*|₹|\\brupees?\\s*).*")
-                    && text.matches("(?s).*\\b(?:debited|credited|spent|paid|withdrawn|deducted|charged|deposited|refunded|received|sent|(?:dr|cr)\\.?\\s+(?:inr|rs|from|to|by|with))\\b.*")
+                    && text.matches("(?s).*\\b(?:debited|credited|spent|paid|withdrawn|deducted|charged|deposited|refunded|reversed|received|sent|(?:dr|cr)\\.?\\s+(?:inr|rs|from|to|by|with))\\b.*")
                     && !text.matches("(?s).*\\b(?:otp|one.time password|verification code|failed|declined|pending|request)\\b.*"))
                 showReview(context);
         } catch (RuntimeException ignored) {

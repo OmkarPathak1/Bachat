@@ -27,12 +27,31 @@ public class MoneyWidget extends AppWidgetProvider {
         try{data=new JSONObject(c.getSharedPreferences("widget",0).getString("summary","{}"));}catch(Exception e){data=new JSONObject();}
         int background=R.drawable.widget_bg;
         switch(data.optString("accent","sun")){
+            case "sand": background=R.drawable.widget_sand; break;
+            case "navy": background=R.drawable.widget_navy; break;
+            case "copper": background=R.drawable.widget_copper; break;
+            case "mono": background=R.drawable.widget_mono; break;
+            case "matcha": background=R.drawable.widget_matcha; break;
             case "jade": background=R.drawable.widget_jade; break;
             case "ocean": background=R.drawable.widget_ocean; break;
             case "iris": background=R.drawable.widget_iris; break;
             case "rose": background=R.drawable.widget_rose; break;
         }
         v.setInt(R.id.panel,"setBackgroundResource",background);
+        String color=data.optString("color",data.optString("accent",""));
+        if(android.os.Build.VERSION.SDK_INT>=31 && color.matches("#[A-Fa-f0-9]{6}")){
+            v.setColorStateList(R.id.panel,"setBackgroundTintList",
+                    android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor(color)));
+        }
+        boolean minimal=data.optBoolean("quiet",false);
+        if(!small){
+            v.setViewVisibility(R.id.context_label,minimal?android.view.View.GONE:android.view.View.VISIBLE);
+            v.setViewVisibility(R.id.flow,minimal?android.view.View.GONE:android.view.View.VISIBLE);
+        }
+        if(large){
+            v.setViewVisibility(R.id.upcoming,minimal?android.view.View.GONE:android.view.View.VISIBLE);
+            v.setViewVisibility(R.id.budget,minimal?android.view.View.GONE:android.view.View.VISIBLE);
+        }
         v.setTextViewText(R.id.brand,data.optString("brand","Bachat"));
         if(!small)v.setTextViewText(R.id.context_label,data.optString("context",""));
         v.setTextViewText(R.id.amount,data.optString("amount","Open Bachat"));

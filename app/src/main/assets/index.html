@@ -84,6 +84,38 @@ body :is(input,textarea,select):focus{outline:2px solid var(--accentDeep);outlin
 .confirmOverlay{position:fixed;inset:0;z-index:1000;background:#0008;display:grid;place-items:center;padding:20px}
 .confirmCard{width:min(100%,390px);background:var(--paper);color:var(--ink);border:1px solid var(--yellow);border-radius:22px;padding:22px;box-shadow:0 12px 40px #0003}
 .confirmCard p{line-height:1.5;overflow-wrap:anywhere}.confirmActions{display:flex;justify-content:flex-end;gap:10px}.confirmActions button{min-height:44px;padding:10px 18px;border-radius:14px}
+/* SMS review cards */
+.smsTicket{background:var(--white);border:1px solid var(--border);border-radius:24px;padding:17px;margin:0 0 14px;box-shadow:0 3px 12px #00000009;overflow-wrap:anywhere}
+.smsTicketTop{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.smsTicketIcon{width:44px;height:44px;display:grid;place-items:center;border-radius:15px;background:var(--light);color:var(--accentText);flex:none}
+.smsCredit .smsTicketIcon{background:color-mix(in srgb,var(--green) 16%,var(--white));color:var(--green)}
+.smsTicketSource{flex:1;min-width:95px;display:grid;gap:3px}
+.smsTicketSource small,.smsBalanceLine span{color:var(--muted)}
+.smsStatus{padding:6px 9px;border-radius:20px;background:var(--paper);font-size:11px;font-weight:750;color:var(--muted)}
+.smsTicketAmount{font-size:clamp(25px,7vw,36px);font-weight:900;letter-spacing:-.04em;margin:14px 0 8px}
+.smsTicketMeta{display:flex;flex-wrap:wrap;gap:6px}
+.smsTicketMeta span{display:inline-flex;align-items:center;gap:5px;font-size:12px;background:var(--paper);border-radius:20px;padding:7px 10px;color:var(--muted)}
+.smsTicketMeta .icon{width:15px;height:15px}
+.smsBalanceLine{display:flex;justify-content:space-between;gap:8px;background:var(--paper);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13px}
+.smsEvidence{margin:8px 0;color:var(--muted);font-size:13px}
+.smsEvidence summary,.smsMore summary{cursor:pointer;padding:10px 0}
+.smsEvidence p{overflow-wrap:anywhere}
+.smsTicketActions{display:flex;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.smsTicketActions>.primary{flex:1;min-height:44px;padding:10px 12px}
+.smsMore summary{padding:12px;color:var(--accentText);font-weight:750}
+.smsMore>div{display:grid;gap:6px}
+.smsSecondary{background:var(--paper);color:var(--ink);border:1px solid var(--border);border-radius:12px;padding:10px;min-height:44px}
+.smsTicketActions{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:stretch}
+.smsTicketActions>.primary{width:100%;min-width:0;min-height:46px;padding:11px 14px;white-space:normal;overflow-wrap:normal;line-height:1.3}
+.smsMore{min-width:0}
+.smsMore summary{padding:9px 8px;text-align:center;min-height:42px;color:var(--accentText);font-size:14px;font-weight:750;list-style:none}
+.smsMore summary::-webkit-details-marker{display:none}
+.smsMore summary::after{content:"";display:inline-block;width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);margin:0 0 3px 9px}
+.smsMore[open] summary::after{transform:rotate(225deg);margin-bottom:0}
+.smsMore>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding-top:4px}
+.smsMore .smsSecondary{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-size:14px}
+@media(max-width:340px){.smsMore>div{grid-template-columns:1fr}}
+.smsReviewQueue{scroll-margin-top:88px;outline:none}
 .smsReviewNotice{position:fixed;bottom:90px;left:12px;right:12px;z-index:40;background:var(--paper);color:var(--ink);border:2px solid var(--yellow);border-radius:18px;padding:10px;display:flex;align-items:center;gap:8px;box-shadow:0 4px 20px #0003}.smsReviewNotice span{flex:1;font-weight:700}
 
 /* Brand artwork uses separate transparent ink and accent masks. */
@@ -196,6 +228,9 @@ body .header.scrolled,body.dark .header.scrolled{background:var(--paper);backgro
 .moreTile{display:flex;flex-direction:column;align-items:stretch;gap:5px;text-align:left;padding:17px;border-radius:22px;background:var(--white);color:var(--ink);border:1px solid var(--border)}
 .moreTile strong{font-size:17px;line-height:1.2;letter-spacing:-.45px}
 .moreTile small{font-size:13px;font-weight:600;color:var(--muted)}
+.moreAccounts{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px}
+.moreAccounts small{display:block;margin-top:3px}
+.moreAccounts>.icon{width:17px;color:var(--muted)}
 .moreTop{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .moreTop>.icon{width:17px;color:var(--muted)}
 .moreIcon{width:44px;height:44px;background:var(--light);color:var(--accentText);display:grid;place-items:center;border-radius:15px}
@@ -233,7 +268,7 @@ body .header.scrolled,body.dark .header.scrolled{background:var(--paper);backgro
  to{transform:translate3d(5%,4%,0) rotate(-10deg)}
 }
 body.still::before,body.still::after,body.still .header::before{animation:none!important}
-.nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+.nav{grid-template-columns:repeat(4,minmax(0,1fr))}
 /* Layout follows the space available inside a card or sheet. */
 body{color-scheme:light;--controlEdge:var(--border);--controlEdge:color-mix(in srgb,var(--muted) 32%,var(--paper))}
 body.dark{color-scheme:dark}
@@ -394,6 +429,12 @@ body.large .trend .daybar{font-size:12px}
  body:not(.still) button{transition:filter .12s ease,background-color .16s ease}
  body:not(.still) .sheet,body:not(.still) .toast:not(.hide){animation:arrive .17s ease-out}
 }
+/* Keep transaction fields opaque and on whole pixels while the backdrop dims. */
+body:not(.still) .stableSheet .sheet{animation:none}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .stableSheet{animation:dimBackdrop .14s ease-out}
+}
+@keyframes dimBackdrop{from{background-color:transparent}}
 @keyframes arrive{from{opacity:.5;translate:0 8px}to{opacity:1;translate:0 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 body.still *,body.still *::before,body.still *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
@@ -404,6 +445,120 @@ button.chartCol{padding:0;border-radius:8px}
 .chart.year .bars{height:62px}
 @media(min-width:620px){.chart.year{grid-template-columns:repeat(12,minmax(0,1fr))}.chart.year .bars{height:100px}}
 @media(max-width:355px){.b8dashrow{display:grid;grid-template-columns:1fr 44px 44px}.b8dashrow strong{grid-column:1/-1}}
+mark{background:var(--yellow);color:#171713;border-radius:4px;padding:0 2px}
+.editLog{margin:8px 0;border-radius:16px;background:var(--paper);padding:0 14px;overflow-wrap:anywhere}
+.editLog summary{padding:14px 0;color:var(--accentText);font-weight:800;cursor:pointer}
+.editEvent{padding:12px 0;border-top:1px solid var(--border);font-size:14px}
+.editEvent>div{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;margin-top:6px}
+.editEvent span{font-weight:700}
+/* 1.3 appearance. The background uses one composited layer. */
+body[data-scene]::after{display:none}
+body[data-scene]::before{inset:-12%;opacity:var(--scene-alpha);animation-duration:var(--scene-speed)}
+body[data-scene="plain"]::before{display:none}
+body[data-scene="silk"]::before{background:repeating-radial-gradient(ellipse 105% 43% at 8% 5%,transparent 55%,var(--veil) 73%,transparent 89%),radial-gradient(ellipse at 93% 80%,var(--veil),transparent 65%)}
+body[data-scene="contours"]::before{background:repeating-radial-gradient(ellipse 80% 53% at 12% 22%,transparent 0 15px,var(--veil) 16px 17px,transparent 18px 24px),radial-gradient(ellipse at top left,var(--veil),transparent 58%)}
+body[data-scene="mesh"]::before{background:radial-gradient(ellipse 68% 35% at 10% 10%,var(--veil),transparent),radial-gradient(ellipse 64% 40% at 83% 42%,var(--wash),transparent),radial-gradient(ellipse 72% 52% at 12% 83%,var(--veil),transparent)}
+body[data-scene="orbits"]::before{background:radial-gradient(circle at 18% 20%,transparent 15%,var(--veil) 15.2%,transparent 15.6%,transparent 21%,var(--veil) 21.2%,transparent 21.6%),radial-gradient(circle at 88% 70%,var(--wash),transparent 28%,var(--veil) 28.2%,transparent 28.6%)}
+body[data-scene="glass"]::before{background:linear-gradient(134deg,transparent 30%,var(--veil) 31%,transparent 60%),radial-gradient(circle at 76% 40%,var(--wash),transparent 50%)}
+body[data-scene="grain"]::before{background:radial-gradient(var(--wash) .75px,transparent .95px) 0 0/5px 7px,radial-gradient(var(--veil) .7px,transparent 1px) 2px 4px/9px 5px;animation:none}
+body[data-scene] :is(.card,.acct,.moreTile:not(.moreLead)){background-color:var(--surface);border-radius:var(--curve)}
+body[data-scene] .card{padding:var(--card-space)}
+body[data-scene] .card.moreGrid{padding:0;background:none}
+body[data-scene] .acct{background-image:linear-gradient(122deg,var(--account-glow,transparent),transparent 85%)}
+body[data-scene] .acct.finish-lines{background-image:repeating-radial-gradient(ellipse at 115% -25%,transparent 0 9px,var(--veil) 10px,transparent 11px 16px)}
+body[data-scene] .acct.finish-band{box-shadow:inset 0 4px var(--account-tint)}
+body[data-scene] .acct.finish-wash{--account-glow:color-mix(in srgb,var(--account-tint) 30%,transparent)}
+body.dark[data-scene] .acct.finish-wash{--account-glow:color-mix(in srgb,var(--account-tint) 11%,transparent)}
+body[data-scene] :is(.acctAmt,.acctName){color:var(--ink)}
+body[data-scene],body[data-scene] :is(button,input,select,textarea){font-family:var(--face),system-ui,sans-serif}
+body[data-scene] :is(.meta strong,.setting strong,.sectionHead h2,.moreTile strong){font-weight:var(--weight)}
+body[data-scene] :is(.primary,.hero,.moreLead,.fab,.avatar,.accentPreview){color:#171713}
+body[data-scene] .balanceCard{position:relative;isolation:isolate;overflow:hidden;touch-action:pan-y;border-radius:var(--curve);background:linear-gradient(118deg,var(--yellow) 15%,var(--shine));box-shadow:inset 0 1px #ffffff45,0 8px 25px #15171b0a}
+.balanceCard::before{content:"";position:absolute;inset:0;z-index:-2;background:repeating-radial-gradient(ellipse at 110% -40%,transparent 0 11px,#18191611 12px,transparent 13px 19px)}
+.balanceCard .brand-pig{position:absolute!important;width:112px!important;height:112px!important;top:4%;right:11%;opacity:.085;filter:none;pointer-events:none;z-index:-1;--brand-ink:#191a17;--brand-gold:#fff}
+.balanceCard .balanceLabel .eyebrow{min-width:0;overflow-wrap:anywhere}
+.balanceCard .bigmoney{margin-bottom:0;text-align:left;width:100%;overflow-wrap:anywhere;font-weight:900;padding:0}
+.balanceCard .cycle{display:flex;align-items:center;justify-content:flex-end;gap:5px;font-size:12px;font-weight:800}
+.cycle button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ffffff30}
+.cycle .icon{width:16px}
+body[data-finish="satin"] .balanceCard::before{background:linear-gradient(114deg,#fff2,transparent 20%,#fff6 39%,transparent 50%,#0001 75%,#fff3)}
+body[data-finish="prism"] .balanceCard::before{background:linear-gradient(122deg,transparent 22%,#ffe7ea55,#efffff80,#e7ddff50,transparent 68%);inset:-15%}
+body[data-finish="facets"] .balanceCard::before{background:linear-gradient(34deg,#fff2 26%,transparent 26%),linear-gradient(143deg,transparent 56%,#ffffff32 56% 72%,transparent 72%),linear-gradient(53deg,transparent 75%,#0001 75%)}
+body[data-finish="plain"] .balanceCard{background:var(--yellow)}
+body[data-finish="plain"] .balanceCard::before,body[data-finish="plain"] .balanceCard .brand-pig{display:none}
+body[data-scene] .nav{border:1px solid var(--border);background:var(--white);box-shadow:0 6px 18px #00000012}
+body.docked .nav{border-radius:26px;bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100% - 24px),610px);padding:6px}
+body.docked .fab{bottom:calc(104px + env(safe-area-inset-bottom))}
+body[data-scene]:not(.large) .nav button{font-size:clamp(11px,3.2vw,13px);font-weight:700}
+body[data-scene] .balanceCard .cycle .iconBtn{background:#ffffff36!important;color:#171713!important}
+body[data-scene] .balanceCard .cycle{justify-content:flex-start;margin:5px 0 12px;gap:10px}
+.balanceCard .cycle span{min-width:72px;text-align:center}
+body[data-scene] .balanceCard .brand-pig{top:15%;right:6%;width:104px!important;height:104px!important;opacity:.065}
+body[data-scene] .balanceCard .bigmoney{font-size:clamp(32px,9.4vw,46px);line-height:1.2}
+body[data-scene] .balanceCard .heroLine{margin:0 0 13px}
+body[data-scene] .balanceCard .heroGrid strong{overflow-wrap:anywhere}
+body[data-scene] .balanceCard .heroGrid>div{min-width:0}
+body .field input[type=color]{height:60px;padding:6px}
+body .styleChoices button:focus-visible,body .nav button:focus-visible{outline:2px solid var(--accentText)}
+body .styleChoices i[data-sample=plain]{border:1px solid var(--border)}
+body[data-scene] .nav button.active .icon{fill:#17171330}
+body[data-scene] .themeChoice.selected{border-color:var(--accentText)}
+body .designTools label>span{display:flex;justify-content:space-between}
+body .designTools output{color:var(--accentText);font-weight:800}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still){transition:background-color .22s ease}
+ body:not(.still) .header{transition:background-color .18s ease}
+}
+body[data-scene] .nav .active .icon{fill:#191a1725;stroke-width:2.25}
+body.dockAway .nav:not(:focus-within){transform:translate(-50%,140%)}
+.nav .pill{position:relative;isolation:isolate}
+body[data-scene] .nav .active .pill{background:transparent}
+.nav .active .pill::before{content:"";position:absolute;inset:0;border-radius:15px;background:var(--yellow);z-index:-1}
+.styleChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.styleChoices button{border:1px solid var(--border);border-radius:16px;text-align:left;padding:12px;background:var(--white);font-weight:700;overflow-wrap:anywhere}
+.styleChoices button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accentText)}
+.styleChoices i{display:block;height:46px;border-radius:11px;margin-bottom:9px;background:var(--paper)}
+.styleChoices .sampleScene{position:relative;isolation:isolate;overflow:hidden}
+.sampleScene::before{content:"";position:absolute;inset:0}
+body .themeGrid{gap:10px}
+body .themeChoice{min-width:0;overflow-wrap:anywhere;font-size:14px}
+body .themeSwatch{flex-shrink:0}
+.designRow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0}
+.designRow span{flex:1}
+.designRow button{min-width:44px;min-height:44px}
+.designTools input[type=range]{padding:0;border:0;accent-color:var(--accentText);min-height:44px;box-shadow:none}
+.designTools summary{padding:15px 0;font-weight:800;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .nav{transition:transform .2s ease}
+ body:not(.still) button:active{transform:scale(.975)}
+ body:not(.still)[data-finish="silk"] .balanceCard::before,body:not(.still)[data-finish="prism"] .balanceCard::before{animation:sheen var(--scene-speed) ease-in-out infinite alternate}
+ body:not(.still) .nav .active .pill::before{animation:dockMove .24s ease-out}
+ body:not(.still) .accentPreview{animation:surfaceIn .24s ease-out}
+}
+@keyframes dockMove{from{transform:translateX(var(--slide,0px))}}
+@keyframes sheen{from{transform:translateX(-9%)}to{transform:translateX(9%)}}
+@keyframes surfaceIn{from{opacity:.68;transform:translateY(4px)}}
+body.sleeping::before,body.sleeping .balanceCard::before{animation-play-state:paused!important}
+body.still::before,body.still::after{animation:none!important}
+
+.rewardDot{position:fixed;bottom:118px;left:50%;z-index:90;width:7px;height:7px;border-radius:50%;background:var(--yellow);pointer-events:none}
+.styleChoices i.sampleScene{background:linear-gradient(120deg,var(--yellow),var(--shine))}
+.styleChoices i[data-sample=aurora]{background:radial-gradient(ellipse at 14% 40%,var(--yellow),transparent 70%),var(--paper)}
+.styleChoices i[data-sample=plain]{background:var(--paper)}
+.styleChoices i[data-sample=lines]{background:repeating-radial-gradient(ellipse at top right,transparent 0 6px,#18191618 7px 8px),var(--yellow)}
+body[data-finish=silk] .balanceCard::before{inset:-15%;background:radial-gradient(ellipse at 80% 90%,#ffffff66,transparent 70%)}
+body[data-scene] .themeSwatch{color:#191a17!important}
+@media(max-width:360px){body[data-scene] .themeChoice{padding:10px 7px;gap:6px;font-size:13px}.themeSwatch{width:30px;height:32px}}
+body .styleChoices i[data-sample=silk]{background-color:var(--paper);background-image:repeating-radial-gradient(ellipse 105% 43% at 8% 5%,transparent 55%,var(--veil) 73%,transparent 89%),radial-gradient(ellipse at 93% 80%,var(--veil),transparent 65%)}
+body .styleChoices i[data-sample=contours]{background-color:var(--paper);background-image:repeating-radial-gradient(ellipse 80% 53% at 12% 22%,transparent 0 15px,var(--veil) 16px 17px,transparent 18px 24px),radial-gradient(ellipse at top left,var(--veil),transparent 58%)}
+body .styleChoices i[data-sample=mesh]{background-color:var(--paper);background-image:radial-gradient(ellipse 68% 35% at 10% 10%,var(--veil),transparent),radial-gradient(ellipse 64% 40% at 83% 42%,var(--wash),transparent),radial-gradient(ellipse 72% 52% at 12% 83%,var(--veil),transparent)}
+body .styleChoices i[data-sample=orbits]{background-color:var(--paper);background-image:radial-gradient(circle at 18% 20%,transparent 15%,var(--veil) 15.2%,transparent 15.6%,transparent 21%,var(--veil) 21.2%,transparent 21.6%),radial-gradient(circle at 88% 70%,var(--wash),transparent 28%,var(--veil) 28.2%,transparent 28.6%)}
+body .styleChoices i[data-sample=glass]{background-color:var(--paper);background-image:linear-gradient(134deg,transparent 30%,var(--veil) 31%,transparent 60%),radial-gradient(circle at 76% 40%,var(--wash),transparent 50%)}
+body .styleChoices i[data-sample=grain]{background-color:var(--paper);background-image:radial-gradient(var(--wash) .75px,transparent .95px) 0 0/5px 7px,radial-gradient(var(--veil) .7px,transparent 1px) 2px 4px/9px 5px;animation:none}
+body .styleChoices i[data-sample=satin]::before{background:linear-gradient(114deg,#fff2,transparent 20%,#fff6 39%,transparent 50%,#0001 75%,#fff3)}
+body .styleChoices i[data-sample=prism]::before{background:linear-gradient(122deg,transparent 22%,#ffe7ea55,#efffff80,#e7ddff50,transparent 68%);inset:-15%}
+body .styleChoices i[data-sample=facets]::before{background:linear-gradient(34deg,#fff2 26%,transparent 26%),linear-gradient(143deg,transparent 56%,#ffffff32 56% 72%,transparent 72%),linear-gradient(53deg,transparent 75%,#0001 75%)}
+body .styleChoices i[data-sample=plain]::before,body[data-finish="plain"] .balanceCard .brand-pig{display:none}
 </style></head>
 <body><div id="app" class="shell"></div><div id="modal"></div><div id="calcLayer"></div><div id="toast" class="toast hide" role="status"></div>
 <script>
@@ -516,10 +671,30 @@ function validateProfiles(x){
 let storageBlocked=false;
 const nativeLedger=NATIVE&&typeof Android.ledgerRead==="function"&&typeof Android.ledgerWrite==="function";
 function readRegistry(){if(!nativeLedger)return localStorage.getItem(PROFILE_KEY);let raw=Android.ledgerRead();validation(raw!==null,"Encrypted ledger unavailable");return raw||localStorage.getItem(PROFILE_KEY)}
-function writeRegistry(raw){if(nativeLedger){validation(Android.ledgerWrite(raw),"Encrypted ledger could not be saved");localStorage.removeItem(PROFILE_KEY);localStorage.removeItem(KEY)}else localStorage.setItem(PROFILE_KEY,raw)}
-function loadProfiles(){try{let raw=readRegistry();if(raw)return validateProfiles(JSON.parse(raw));let legacy=localStorage.getItem(KEY);return packageProfiles(legacy?validate(JSON.parse(legacy)):fresh())}catch(e){storageBlocked=true;setTimeout(()=>toast("Bachat could not read saved data. Existing storage was not changed. Restore a verified backup."),0);return packageProfiles()}}
+function writeRegistry(raw){if(nativeLedger){validation(Android.ledgerWrite(raw),"Encrypted ledger could not be saved");try{localStorage.removeItem(PROFILE_KEY);localStorage.removeItem(KEY)}catch(e){}}else localStorage.setItem(PROFILE_KEY,raw)}
+let storageFailure="none",storageAttempts=0,storageRetryTimer=0;
+const storageReasons={none:"No storage errors recorded",storage_read:"Device storage could not be read",key_unavailable:"Device encryption key is unavailable",authentication_failed:"Encrypted data could not be authenticated",decrypt_failed:"Decryption failed",validation_failed:"Saved data failed validation",migration_failed:"Legacy data migration failed",unknown:"Saved data could not be opened"};
+function loadProfiles(){
+ let raw;
+ try{raw=readRegistry()}catch(e){
+  storageBlocked=true;
+  let d={};try{if(NATIVE&&Android.storageDiagnostics)d=JSON.parse(Android.storageDiagnostics())}catch(_){}
+  storageFailure=storageReasons[d.reason]?d.reason:"storage_read";
+  if(storageFailure==="none")storageFailure="storage_read";
+  return packageProfiles()
+ }
+ try{
+  if(raw)return validateProfiles(JSON.parse(raw));
+  let legacy=localStorage.getItem(KEY);
+  return packageProfiles(legacy?validate(JSON.parse(legacy)):fresh())
+ }catch(e){
+  storageBlocked=true;storageFailure="validation_failed";
+  try{if(NATIVE&&Android.validationDiagnostic)Android.validationDiagnostic()}catch(_){}
+  return packageProfiles()
+ }
+}
 let P=loadProfiles();
-if(nativeLedger&&!storageBlocked&&(localStorage.getItem(PROFILE_KEY)||localStorage.getItem(KEY))){try{writeRegistry(JSON.stringify(P))}catch(e){storageBlocked=true;setTimeout(()=>toast("Could not migrate saved data. Existing data was retained where possible."),0)}}
+if(nativeLedger&&!storageBlocked&&Android.ledgerRead()===""&&(localStorage.getItem(PROFILE_KEY)||localStorage.getItem(KEY))){try{writeRegistry(JSON.stringify(P))}catch(e){storageBlocked=true;storageFailure="migration_failed"}}
 function activeProfile(){return P.profiles.find(p=>p.id===P.active)}
 function load(){try{let raw=readRegistry();if(raw){let x=validateProfiles(JSON.parse(raw));return x.profiles.find(p=>p.id===x.active).ledger}let old=localStorage.getItem(KEY);return old?validate(JSON.parse(old)):fresh()}catch(e){return fresh()}}
 function persistProfiles(){validation(!storageBlocked,"Saved data could not be read. Restore your backup first.");writeRegistry(JSON.stringify(P));if(typeof localStorage.removeItem==="function")localStorage.removeItem(KEY)}
@@ -535,7 +710,7 @@ function profileAvatarContent(p){
 }
 
 function lockEnabled(){return NATIVE&&!!Android.appLockEnabled()}
-function resetSession(){scanLinks=null;document.getElementById("toast").classList.add("hide");latestBankAlerts.clear();setupNotice="";closeCalculator();calcState={expression:"",result:"",error:"",history:[],target:null,profile:""};guideIndex=0;guideExploring=false;clearTimeout(idleTimer);undoTx=null;customRange=null;period="month";globalQuery="";candidates=[];diagnostics={};lastTest=null;lastScan=0;stats=undefined;livePending=false;step=0;count=1;draft=[];cashDraft="0";setupCurrency=suggestedCurrency();setupRate="";resetFilters();reportAnchor=day();calMonth=monthOf(day());calDay="";smsLimit=25;closeSheet()}
+function resetSession(){heroAccount="";previousFigure=null;scanLinks=null;document.getElementById("toast").classList.add("hide");latestBankAlerts.clear();setupNotice="";closeCalculator();calcState={expression:"",result:"",error:"",history:[],target:null,profile:""};guideIndex=0;guideExploring=false;clearTimeout(idleTimer);undoTx=null;customRange=null;period="month";globalQuery="";candidates=[];diagnostics={};lastTest=null;lastScan=0;stats=undefined;livePending=false;step=0;count=1;draft=[];cashDraft="0";setupCurrency=suggestedCurrency();setupRate="";resetFilters();reportAnchor=day();calMonth=monthOf(day());calDay="";smsLimit=25;closeSheet()}
 function commitRegistry(){try{persistProfiles()}catch(e){P=loadProfiles();S=activeProfile().ledger;throw Error("Could not save profiles. Check storage before continuing.")}schedule();syncWidget();syncLive();armIdle();scheduleSnapshot()}
 function switchProfile(id){
  validation(!scanning,"Wait for the SMS scan to finish before switching profiles.");validation(!S.settings.demo,"Exit the sample session before switching profiles.");
@@ -594,8 +769,8 @@ function profileOverview(){
 function refreshProfile(scanInbox){validation(!scanning,"Wait for the SMS scan to finish.");validation(!S.settings.demo,"Exit the sample session first.");validation(S.setup,"Set up an account first.");if(scanInbox&&NATIVE){scan(false);return}schedule();syncWidget();render();toast(scanInbox?"Preview cannot access the Android inbox. Ledger recalculated.":"Balances and reports recalculated.")}
 function changeLanguage(){sheet("Choose language",select("Language","lang",[["en","English"],["hi","हिन्दी"]],P.language),f=>{P.language=f.get("lang")==="hi"?"hi":"en";commitRegistry();if(NATIVE)Android.lockLanguage(P.language);toast("Language updated.")},"Save")}
 function ledgerList(){return P.profiles.map(p=>({id:p.id,ledger:p.id===P.active?S:p.ledger}))}
-function otherProfileMatches(c){if(!c.last4||!c.sender)return false;return ledgerList().some(p=>p.id!==P.active&&p.ledger.accounts.some(a=>a.type!=="cash"&&a.last4===c.last4&&(senderMatches(a.sender,c.sender)||(bankName(a.sender,"")&&bankName(a.sender,"")===bankName(c.sender,"")))))}
-function acrossProfileSeen(c){return ledgerList().some(p=>p.id!==P.active&&p.ledger.transactions.some(t=>[c.fingerprint,c.legacy,c.minuteKey].some(k=>k&&(t.sms===k||(t.smsKeys||[]).includes(k)))))}
+function otherProfileMatches(c){if(!c.last4||!c.sender)return false;return ledgerList().some(p=>p.id!==P.active&&p.ledger.accounts.some(a=>a.type!=="cash"&&a.last4===c.last4&&(mappedSender(a,c.sender)||(bankName(a.sender,"")&&bankName(a.sender,"")===bankName(c.sender,"")))))}
+function acrossProfileSeen(c){return ledgerList().some(p=>p.id!==P.active&&p.ledger.transactions.some(t=>smsEntryKeys(c).some(k=>k&&(t.sms===k||(t.smsKeys||[]).includes(k)))))}
 function allReminderJobs(now=new Date()){return ledgerList().flatMap(p=>[...reminderJobs(now,p.ledger),...plannerReminderJobs(now,p.ledger)].map(j=>({...j,id:p.id+"-"+j.id,message:lockEnabled()?"Payment reminder · open Bachat":(P.profiles.length>1?(P.profiles.find(x=>x.id===p.id)?.name||"Profile")+" · ":"")+j.message})))}
 window.lockChanged=()=>{lastSchedule="";schedule();syncWidget();if(page==="profile"||page==="settings")render();toast(lockEnabled()?"App lock enabled.":"App lock disabled.")};
 window.lockNotice=toast;
@@ -635,7 +810,7 @@ function validate(s,inspect=false){
  const validDays=new Set(),ids=new Set(), validDate=x=>validDays.has(x)||typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&day(dateOf(x))===x&&!!validDays.add(x), safe=x=>Number.isSafeInteger(x)&&Math.abs(x)<=1e14;
  for(const a of s.accounts){validation(a&&typeof a.id==="string"&&/^[a-zA-Z0-9_-]+$/.test(a.id)&&!ids.has(a.id)&&typeof a.name==="string"&&a.name.trim()&&["bank","wallet","cash","card"].includes(a.type)&&safe(a.opening)&&validDate(a.since),"Invalid account in backup.");if(foreign(a,s)){rateFor(a.currency,s);validation(safe(a.openingUnits)&&validRate(a.openingRate),"Invalid opening currency.");}if(a.type==="card")validateCard(a);ids.add(a.id)}
  const txids=new Set(),smsids=new Set();
- for(const t of s.transactions){validation(t&&typeof t.id==="string"&&/^[a-zA-Z0-9_-]+$/.test(t.id)&&!txids.has(t.id)&&["income","expense","transfer"].includes(t.type)&&safe(t.amount)&&t.amount>0&&ids.has(t.account)&&validDate(t.date)&&typeof t.category==="string"&&typeof t.note==="string","Invalid transaction in backup.");if(t.type==="transfer")validation(ids.has(t.to)&&t.to!==t.account,"Invalid transfer.");if(t.openingOffset!==undefined)validation(t.sms&&t.type!=="transfer"&&t.openingOffset===(t.type==="income"?-t.amount:t.amount),"Invalid opening adjustment");for(let k of ["sourceUnits","targetUnits"])if(t[k]!==undefined)validation(Number.isSafeInteger(t[k])&&t[k]>=0,"Invalid currency amount.");if(t.splits!==undefined)validation(t.type==="expense"&&Array.isArray(t.splits)&&t.splits.length>=2&&t.splits.length<=4&&t.splits.every(x=>typeof x.category==="string"&&safe(x.amount)&&x.amount>0)&&t.splits.reduce((n,x)=>n+x.amount,0)===t.amount,"Invalid expense split.");if(t.expectedRefund!==undefined)validation(t.type==="expense"&&!t.splits&&!t.financeLink&&safe(t.expectedRefund?.amount)&&t.expectedRefund.amount>0&&t.expectedRefund.amount<=t.amount&&validDate(t.expectedRefund.date)&&t.expectedRefund.date>=t.date,"Invalid expected refund.");if(t.refundOf!==undefined)validation(t.type==="income"&&typeof t.refundOf==="string","Invalid refund link.");txids.add(t.id);if(t.sms){validation(typeof t.sms==="string"&&!smsids.has(t.sms),"Duplicate SMS transaction.");smsids.add(t.sms)}if(t.smsKeys!==undefined){validation(Array.isArray(t.smsKeys)&&t.smsKeys.length<=8&&t.smsKeys.every(k=>typeof k==="string"&&k.length<100),"Invalid SMS fingerprint data");for(const k of t.smsKeys){validation(!smsids.has(k),"Duplicate SMS fingerprint");smsids.add(k)}}}
+ for(const t of s.transactions){if(t)validateEdits(t);validation(t&&typeof t.id==="string"&&/^[a-zA-Z0-9_-]+$/.test(t.id)&&!txids.has(t.id)&&["income","expense","transfer"].includes(t.type)&&safe(t.amount)&&t.amount>0&&ids.has(t.account)&&validDate(t.date)&&typeof t.category==="string"&&typeof t.note==="string","Invalid transaction in backup.");if(t.type==="transfer")validation(ids.has(t.to)&&t.to!==t.account,"Invalid transfer.");if(t.openingOffset!==undefined)validation(t.sms&&t.type!=="transfer"&&t.openingOffset===(t.type==="income"?-t.amount:t.amount),"Invalid opening adjustment");for(let k of ["sourceUnits","targetUnits"])if(t[k]!==undefined)validation(Number.isSafeInteger(t[k])&&t[k]>=0,"Invalid currency amount.");if(t.splits!==undefined)validation(t.type==="expense"&&Array.isArray(t.splits)&&t.splits.length>=2&&t.splits.length<=4&&t.splits.every(x=>typeof x.category==="string"&&safe(x.amount)&&x.amount>0)&&t.splits.reduce((n,x)=>n+x.amount,0)===t.amount,"Invalid expense split.");if(t.expectedRefund!==undefined)validation(t.type==="expense"&&!t.splits&&!t.financeLink&&safe(t.expectedRefund?.amount)&&t.expectedRefund.amount>0&&t.expectedRefund.amount<=t.amount&&validDate(t.expectedRefund.date)&&t.expectedRefund.date>=t.date,"Invalid expected refund.");if(t.refundOf!==undefined)validation(t.type==="income"&&typeof t.refundOf==="string","Invalid refund link.");txids.add(t.id);if(t.sms){validation(typeof t.sms==="string"&&!smsids.has(t.sms),"Duplicate SMS transaction.");smsids.add(t.sms)}if(t.smsKeys!==undefined){validation(Array.isArray(t.smsKeys)&&t.smsKeys.length<=8&&t.smsKeys.every(k=>typeof k==="string"&&k.length<100),"Invalid SMS fingerprint data");for(const k of t.smsKeys){validation(!smsids.has(k),"Duplicate SMS fingerprint");smsids.add(k)}}}
  validateRefundTotals(s.transactions);
  const unique=(arr)=>{let set=new Set();for(let x of arr){validation(x&&typeof x.id==="string"&&/^[a-zA-Z0-9_-]+$/.test(x.id)&&!set.has(x.id),"Duplicate item in backup.");set.add(x.id)}};
  unique(s.autopays);unique(s.budgets);unique(s.goals);
@@ -644,7 +819,7 @@ function validate(s,inspect=false){
  for(const g of s.goals)validation(typeof g.name==="string"&&safe(g.target)&&g.target>0&&safe(g.saved)&&g.saved>=0&&(!g.date||validDate(g.date)),"Invalid savings goal.");
  validation(s.ignored.every(x=>typeof x==="string")&&s.settings&&typeof s.settings==="object","Invalid settings.");
  if(s.settings.smsLast!==undefined)s.settings.smsLast=normalizeSmsStats(s.settings.smsLast);
- validateFinance(s);validate8(s);if(!inspect)snapshotUnits(s);delete s.settings.demo;if(s.settings.accent!==undefined&&!["sun","jade","ocean","iris","rose"].includes(s.settings.accent))delete s.settings.accent;s.settings={...s.settings,mask:!!s.settings.mask,autoSync:!!s.settings.autoSync,autoApply:false};return s
+ validateFinance(s);validate8(s);if(!inspect)snapshotUnits(s);delete s.settings.demo;if(s.settings.accent!==undefined&&!palette13().some(x=>x[0]===s.settings.accent)&&!["custom","wallpaper"].includes(s.settings.accent))delete s.settings.accent;s.settings={...s.settings,mask:!!s.settings.mask,autoSync:!!s.settings.autoSync,autoApply:false};return s
 }
 function save(){scanLinks=null;armIdle();snapshotUnits(S);if(S.settings.demo&&!NATIVE)return true;activeProfile().ledger=S;commitRegistry();return true}
 const acct=id=>S.accounts.find(a=>a.id===id);
@@ -744,15 +919,17 @@ function datedActivity(entries){
   return title+txRow(t,!!title||!["high","low"].includes(filters.order))
  }).join("")
 }
-function txRow(t,grouped=false){let a=acct(t.account),to=acct(t.to),icon=t.type==="expense"?"up":t.type==="income"?"down":"transfer",p=t.type==="income"?"+":t.type==="expense"?"−":"";return '<button class="row" style="width:100%;text-align:left;padding-left:0;padding-right:0" data-action="editTx:'+esc(t.id)+'"><div class="glyph '+t.type+'">'+I(icon)+'</div><div class="meta"><strong>'+(t.star?"★ ":"")+esc(t.note||t.category)+'</strong><small>'+esc(a?.name||"Unknown")+(to?' → '+esc(to.name):' · '+esc(t.category))+(grouped===true?'':' · '+formatted(t.date))+(t.tags?' · '+esc(t.tags):'')+(t.financeLink?(t.financeLink.kind==="loan"?" · Loan movement":" · Balance adjustment"):"")+(t.sms?' · SMS':'')+(t.receipt?' · Receipt':'')+'</small></div><span class="amount '+(t.type==="income"?"positive":"")+'">'+(S.settings.mask?'•••••':p+money(t.amount))+'</span></button>'}
+function txRow(t,grouped=false){let a=acct(t.account),to=acct(t.to),icon=t.type==="expense"?"up":t.type==="income"?"down":"transfer",p=t.type==="income"?"+":t.type==="expense"?"−":"";return '<button class="row" style="width:100%;text-align:left;padding-left:0;padding-right:0" data-action="editTx:'+esc(t.id)+'"><div class="glyph '+t.type+'">'+(S.settings.categoryIcons?.[hash(t.category||"")]?esc(S.settings.categoryIcons[hash(t.category)]):I(icon))+'</div><div class="meta"><strong>'+(t.star?"★ ":"")+esc(t.note||t.category)+'</strong><small>'+esc(a?.name||"Unknown")+(to?' → '+esc(to.name):' · '+esc(t.category))+(grouped===true?'':' · '+formatted(t.date))+(t.tags?' · '+esc(t.tags):'')+(t.financeLink?(t.financeLink.kind==="loan"?" · Loan movement":" · Balance adjustment"):"")+(t.sms?' · SMS':'')+(t.receipt?' · Receipt':'')+'</small></div><span class="amount '+(t.type==="income"?"positive":"")+'">'+(S.settings.mask?'•••••':p+money(t.amount))+'</span></button>'}
 function settings(){return settingsBase()+section("Security & privacy",'<div class="card">'+btn("Open security dashboard","nav:security","full")+'</div>')}
 function securityPage(){
  let info={};if(NATIVE)try{info=JSON.parse(Android.securityInfo())}catch(e){}
  let privateNotices=NATIVE?Android.privateNotifications():true;
  return '<div class="sectionHead"><h1>Security & privacy</h1>'+iconBtn("left","nav:more","Back to More")+'</div>'+
  section("Device protection",'<div class="card"><div class="setting"><span>Ledger key</span><strong>'+esc(NATIVE?(info.key||"Unavailable"):"Android only")+'</strong></div><div class="setting"><span>Device screen lock</span><strong>'+(NATIVE?(info.deviceSecure?"Configured":"Not configured"):"Android only")+'</strong></div><div class="setting"><div class="meta"><strong>App lock</strong><small>Requires your Android screen lock.</small></div>'+btn(lockEnabled()?"Disable":"Enable","appLock")+'</div><p class="note">App lock controls access to Bachat. Authenticated protection additionally requires device authentication to unwrap the ledger key.</p></div>')+
+
  section("Authenticated ledger",'<div class="card"><strong>'+(info.keyAuth?"Enabled":"Off")+'</strong><p class="note">Requires device authentication to unlock the ledger. The decrypted key stays in memory while Bachat is unlocked. Uses standard Keystore protection.</p><div class="rail">'+(NATIVE&&info.keyAuth?btn("Disable authenticated protection","vault:off"):NATIVE&&info.version===1?btn("Enable authenticated protection","vault:on"):"")+'</div></div>')+
  section("StrongBox",'<div class="card"><p class="note">Optional hardware isolation for the ledger key on supported devices. Changing protection requires device authentication. StrongBox and authenticated ledger protection currently use separate modes.</p><strong>'+(info.version===2?"Enabled":info.strongBoxAvailable?"Available to try":"Unavailable or unverified")+'</strong><div class="rail">'+(NATIVE&&info.version===2?btn("Use standard Keystore","protection:standard"):NATIVE&&info.strongBoxAvailable&&info.version===1?btn("Enable StrongBox","protection:strong"):"")+'</div><p class="note">Export an encrypted backup before changing protection. Unsupported devices retain their existing key.</p></div>')+
+ section("Storage diagnostics",'<div class="card">'+btn("View storage diagnostics","storageDiagnostics","outline full")+'</div>')+
  section("Privacy",'<div class="card"><label class="setting"><div class="meta"><strong>Private notification previews</strong><small>Hide payment details in reminder notifications.</small></div><input type="checkbox" id="privateNotices" '+(privateNotices?"checked":"")+' '+(!NATIVE?"disabled":"")+'></label><div class="setting"><div class="meta"><strong>SMS retention</strong><small>Original SMS review text stays in the current session. Bachat does not delete messages from your phone. Ledger entries and duplicate fingerprints are retained.</small></div></div>'+'<div id="widgetPrivacyRow">'+btn("Widget privacy","nav:widgets","full")+'</div>'+'</div>')
 }
 window.protectionResult=ok=>{toast(ok?"Ledger protection updated.":"Protection change failed. Check your ledger and encrypted backup.");if(page==="security")render()};
@@ -760,17 +937,22 @@ document.addEventListener("change",e=>{if(e.target.id==="privateNotices"&&NATIVE
 function logo(){
  return '<div class="logo" role="img" aria-label="Bachat"><div class="logo-mark brand-pig" aria-hidden="true"></div><div class="brand-word" aria-hidden="true"></div></div>'
 }
-function accountCard(a){return '<button class="acct" style="--account-tint:'+tint(a)+'" data-action="editAccount:'+esc(a.id)+'"><div class="row" style="justify-content:space-between">'+mark(a)+'<span class="chip">'+(a.pin?'★ ':'')+''+esc(a.type==='bank'&&a.last4?'•• '+a.last4:a.type)+'</span></div><div class="acctName">'+esc(a.name)+'</div><div class="acctAmt">'+foreignLabel(a)+showMoney(balance(a))+'</div>'+(a.floor&&balance(a)<a.floor?'<small class="negative">Below your limit</small>':'')+'</button>'}
+function accountCard(a){return '<button class="acct finish-'+(["lines","band","wash"].includes(a.finish)?a.finish:"plain")+'" style="--account-tint:'+tint(a)+'" data-action="editAccount:'+esc(a.id)+'"><div class="row" style="justify-content:space-between">'+mark(a)+'<span class="chip">'+(a.pin?'★ ':'')+''+esc(a.type==='bank'&&a.last4?'•• '+a.last4:a.type)+'</span></div><div class="acctName">'+esc(a.name)+'</div><div class="acctAmt">'+foreignLabel(a)+showMoney(balance(a))+'</div>'+(a.floor&&balance(a)<a.floor?'<small class="negative">Below your limit</small>':'')+'</button>'}
 function profileHeader(){return '<button class="profileBadge" data-action="nav:profile" aria-label="Profile"><span class="profileAvatar smallAvatar"'+avatarStyle(activeProfile())+'>'+profileAvatarContent(activeProfile())+'</span><span data-user-text class="profileHeaderName">'+esc(activeProfile().name)+'</span></button>'}
 function updateHeader(){document.querySelector?.(".header")?.classList.toggle("scrolled",window.scrollY>4)}
 document.addEventListener("scroll",updateHeader,{passive:true});
 function activeTab(){
- if(["home","accounts","ledger","intelligence","more"].includes(page))return page;
+ if(["home","ledger","intelligence","more"].includes(page))return page;
  if(["reports","health"].includes(page))return "intelligence";
- if(page==="reconcile")return "accounts";
  return ["profile","search","guide"].includes(page)?"":"more"
 }
-function renderPage(){if(NATIVE&&typeof Android.theme==="function")Android.theme(resolvedTheme());if(NATIVE&&typeof Android.accent==="function")Android.accent(accentName());if(document.body)document.body.className=["large","compact","still"].filter(x=>S.settings[x]).join(" ")+(resolvedTheme()==="dark"?" dark":resolvedTheme()==="amoled"?" dark amoled":"")+" accent-"+accentName();if(!S.setup&&!["profile","settings","tools","calculator","guide","theme","more"].includes(page)){renderSetup();return}let titles={home:"Overview",ledger:"Transactions",accounts:"Accounts",reports:"Reports",payments:"Calendar",settings:"Preferences",sms:"Smart SMS",budgets:"Budgets & goals",profile:"Profile",planner:"Financial planner",subscriptions:"Subscriptions",more:"More",intelligence:"Insights",rules:"Categories & rules",search:"Search",backup:"Encrypted backups",tools:"Tools",calculator:"Calculator",guide:"Walkthrough",theme:"App theme",receivables:"Receivables",appearance:"Appearance",dashboard:"Home layout",inbox:"Inbox",health:"Money health",reconcile:"Balance check",loans:"Lent & borrowed",recycle:"Recently deleted",widgets:"Widgets",quality:"Data health",security:"Security & privacy",moneyTools:"Money & tools"};let content=({home:home,ledger:ledger,accounts:accounts,reports:reportV6,payments:unifiedCalendar,settings:preferencesPage,sms:smsPage,budgets:budgets,profile:profileOverview,planner:plannerPage,subscriptions:recurringPage,more:morePage,intelligence:()=>"<h1>Insights</h1>"+decisionInsights()+section("Spending patterns",insightCards())+section("Financial reports",btn("Open reports","nav:reports","full")),rules:rulesPage,search:searchPage,backup:backupPage,tools:toolsPage,calculator:calculatorPage,guide:guidePage,theme:themeScreen,receivables:receivablesPage,appearance:appearance8,dashboard:dashboard8,inbox:inbox8,health:health8,reconcile:reconcile8,loans:loans8,recycle:recycle8,widgets:widgets8,quality:quality8,security:securityPage,moneyTools:moneyToolsPage})[page]();document.getElementById("app").innerHTML='<header class="header"><button class="homeLogo" data-action="nav:home" aria-label="Bachat home">'+logo()+'</button>'+'<div class="row">'+iconBtn("search","globalSearch","Search")+profileHeader()+'</div></header><main class="body" aria-label="'+titles[page]+'">'+(S.settings.demo?'<button class="outline full" data-action="exitDemo">Sample session · Exit without saving</button>':'')+(guideExploring&&page!=="guide"?'<div class="guideResume"><button class="text" data-action="guideResume">← Return to walkthrough · Step '+(guideIndex+1)+'</button>'+iconBtn("close","guideStop","End walkthrough")+'</div>':"")+content+'</main><nav class="nav" aria-label="Main navigation">'+[["home","home","Home"],["ledger","ledger","Activity"],["accounts","wallet","Accounts"],["intelligence","chart","Insights"],["more","settings","More"]].map(([p,i,l])=>'<button class="'+(activeTab()===p?"active":"")+'" data-action="nav:'+p+'"><span class="pill">'+I(i)+'</span>'+l+'</button>').join("")+'</nav>'+(["accounts","reports"].includes(page)?'<button class="fab" data-action="newTx:expense" aria-label="Add transaction">'+I("plus")+'</button>':"");localize(document.getElementById("app"));document.querySelector?.(".nav .active")?.setAttribute("aria-current","page");updateHeader()}
+function recoveryScreen(){
+ return '<div class="recoveryScreen"><h1>Protect your Bachat data</h1><div class="card"><p>Saved data could not be opened. Bachat has paused changes to protect your records.</p><p>Keep the app installed and avoid clearing storage.</p><p class="note">Storage status · '+esc(storageReasons[storageFailure]||storageReasons.unknown)+'</p><div class="stackButtons">'+
+ btn("Retry opening saved data","retryStorage","primary full")+
+ (NATIVE&&typeof Android.ledgerPrevious==="function"&&Android.ledgerPrevious()?btn("Recover previous saved copy","recoverStorage","outline full"):"")+
+ btn("Restore encrypted backup","restore","outline full")+'</div></div></div>';
+}
+function renderPage(){if(storageBlocked){document.getElementById("app").innerHTML=recoveryScreen();return}if(NATIVE&&typeof Android.theme==="function")Android.theme(resolvedTheme());if(document.body)document.body.className=["large","compact","still"].filter(x=>S.settings[x]).join(" ")+(resolvedTheme()==="dark"?" dark":resolvedTheme()==="amoled"?" dark amoled":"")+" accent-"+accentName();applyDesign();if(!S.setup&&!["profile","settings","tools","calculator","guide","theme","more"].includes(page)){renderSetup();return}let titles={home:"Overview",ledger:"Transactions",accounts:"Accounts",reports:"Reports",payments:"Calendar",settings:"Preferences",sms:"Smart SMS",budgets:"Budgets & goals",profile:"Profile",planner:"Financial planner",subscriptions:"Subscriptions",more:"More",intelligence:"Insights",rules:"Categories & rules",search:"Search",backup:"Encrypted backups",tools:"Tools",calculator:"Calculator",guide:"Walkthrough",theme:"App theme",receivables:"Receivables",appearance:"Appearance",dashboard:"Home layout",inbox:"Inbox",health:"Money health",reconcile:"Balance check",loans:"Lent & borrowed",recycle:"Recently deleted",widgets:"Widgets",quality:"Data health",security:"Security & privacy",moneyTools:"Money & tools"};let content=({home:home,ledger:ledger,accounts:accounts,reports:reportV6,payments:unifiedCalendar,settings:preferencesPage,sms:smsPage,budgets:budgets,profile:profileOverview,planner:plannerPage,subscriptions:recurringPage,more:morePage,intelligence:()=>"<h1>Insights</h1>"+decisionInsights()+section("Spending patterns",insightCards())+section("Financial reports",btn("Open reports","nav:reports","full")),rules:rulesPage,search:searchPage,backup:backupPage,tools:toolsPage,calculator:calculatorPage,guide:guidePage,theme:themeScreen,receivables:receivablesPage,appearance:appearance8,dashboard:dashboard8,inbox:inbox8,health:health8,reconcile:reconcile8,loans:loans8,recycle:recycle8,widgets:widgets8,quality:quality8,security:securityPage,moneyTools:moneyToolsPage})[page]();document.getElementById("app").innerHTML='<header class="header"><button class="homeLogo" data-action="nav:home" aria-label="Bachat home">'+logo()+'</button>'+'<div class="row">'+iconBtn("search","globalSearch","Search")+profileHeader()+'</div></header><main class="body" aria-label="'+titles[page]+'">'+(S.settings.demo?'<button class="outline full" data-action="exitDemo">Sample session · Exit without saving</button>':'')+(guideExploring&&page!=="guide"?'<div class="guideResume"><button class="text" data-action="guideResume">← Return to walkthrough · Step '+(guideIndex+1)+'</button>'+iconBtn("close","guideStop","End walkthrough")+'</div>':"")+content+'</main><nav class="nav" aria-label="Main navigation">'+orderedNav().map(([p,i,l])=>'<button class="'+(activeTab()===p?"active":"")+'" data-action="nav:'+p+'"><span class="pill">'+I(i)+'</span>'+l+'</button>').join("")+'</nav>'+(["accounts","reports"].includes(page)?'<button class="fab" data-action="newTx:expense" aria-label="Add transaction">'+I("plus")+'</button>':"");localize(document.getElementById("app"));document.querySelector?.(".nav .active")?.setAttribute("aria-current","page");updateHeader();designRendered()}
 // Setup uses the inbox reader without invoking the transaction importer.
 let discovery=null,setupNotice="";
 const latestBankAlerts=new Map();
@@ -866,7 +1048,7 @@ function home(){
  const comparison=S.settings.mask?"":current===previous?"Same as the previous 7 days":showMoney(Math.abs(current-previous))+(current>previous?" more":" less")+" than the previous 7 days";
  const chart=days.map((d,i)=>'<button class="daybar" data-action="daySpend:'+d+'" aria-label="'+esc(formatted(d)+" · "+showMoney(values[i]))+'"><i style="height:'+(values[i]?Math.max(4,45*values[i]/peak):2)+'px"></i>'+dateOf(d).toLocaleDateString(localeName(),{weekday:"short"})+'</button>').join("");
  const prefix='<div class="b8top"><div class="b8mini">'+esc(activeProfile().name)+' · '+formatted(day())+'</div>'+btn("Inbox "+inboxItems8().length,"nav:inbox")+'</div>';
- const hero=(!S.settings.demo?guideBanner():"")+(S.settings.nick?'<div class="nick">Hello, '+esc(S.settings.nick)+'</div>':'')+'<div class="hero"><div class="balanceLabel"><div class="eyebrow">Available balance</div><button data-action="mask" aria-label="'+(S.settings.mask?"Show balances":"Hide balances")+'">'+I(S.settings.mask?"eyeOff":"eye")+'</button></div><div class="bigmoney">'+showMoney(total())+'</div><div class="heroLine"></div><div class="heroGrid"><div><span>↙ Income · '+new Date().toLocaleDateString(localeName(),{month:"short"})+'</span><strong>'+showMoney(sum(tx,"income"))+'</strong></div><div><span>↗ Expenses</span><strong>'+showMoney(sum(tx,"expense"))+'</strong></div></div></div><div class="actions">'+[["up","newTx:expense","Spend"],["down","newTx:income","Receive"],["transfer","newTx:transfer","Transfer"],["sms","nav:sms","Bank SMS"]].map(([i,a,l])=>'<button class="quick" data-action="'+a+'"><div class="bubble">'+I(i)+'</div>'+l+'</button>').join("")+'</div>';
+ const hero=(!S.settings.demo?guideBanner():"")+(S.settings.nick?'<div class="nick">Hello, '+esc(S.settings.nick)+'</div>':'')+'<div class="hero balanceCard">'+balanceFace(tx,acct(heroAccount))+'</div><div class="actions">'+[["up","newTx:expense","Spend"],["down","newTx:income","Receive"],["transfer","newTx:transfer","Transfer"],["sms","nav:sms","Bank SMS"]].map(([i,a,l])=>'<button class="quick" data-action="'+a+'"><div class="bubble">'+I(i)+'</div>'+l+'</button>').join("")+'</div>';
  const panels={
   planning:()=>S.settings.noPlanning?"":planCard(),
   weekly:()=>S.settings.noChart?"":'<section class="section"><div class="card"><div class="summary"><strong>Spent in 7 days</strong>'+iconBtn("right","nav:reports","Spending reports")+'</div><h2>'+showMoney(current)+'</h2><div class="note">'+comparison+'</div><div class="trend">'+chart+'</div><div class="note">Tap a day to see expenses</div></div></section>',
@@ -894,7 +1076,7 @@ function reports(){let [a,b]=range(period,reportAnchor),tx=inRange(a,b),inc=sum(
 function paymentRow(x,mini=false){let a=x.a,overdue=x.date<day()&&!x.paid;return '<div class="card payment '+(overdue?"overdue":"")+'"><div class="row"><div class="glyph">'+I("calendar")+'</div><div class="meta"><strong>'+esc(a.name)+'</strong><small>'+formatted(x.date)+' · '+esc(acct(a.account)?.name||"")+'</small><span class="chip '+(x.paid?"":"yellow")+'" style="margin-top:5px">'+(x.paid?"Paid":overdue?"Overdue":x.date===day()?"Due today":a.frequency)+'</span></div><span class="amount">'+(mini?showMoney(a.amount):money(a.amount))+'</span></div>'+(mini?'':'<div class="eventActions"><button class="text" data-action="editPay:'+esc(a.id)+'">Edit</button><button class="outline" data-action="sharePay:'+esc(a.id)+':'+x.date+'">Share</button>'+(!x.paid?'<button class="outline" data-action="pay:'+esc(a.id)+':'+x.date+'">Mark paid</button>':'<button class="outline" data-action="unpay:'+esc(a.id)+':'+x.date+'">Undo paid</button>')+'</div>')+'</div>'}
 function payments(){return unifiedCalendar()}
 function budgets(){let [a,b]=range("month",day()),tx=inRange(a,b);return '<div class="sectionHead"><h1>Budgets & goals</h1>'+iconBtn("left","nav:reports","Back to reports")+'</div><p class="muted medium">Track monthly spending limits and savings targets.</p>'+section("Monthly budgets",S.budgets.length?S.budgets.map(x=>{let spent=tx.filter(t=>t.type==="expense"&&!t.financeLink&&(x.category==="All expenses"||t.category===x.category)).reduce((s,t)=>s+t.amount,0);return '<div class="card"><div class="row" style="justify-content:space-between"><strong>'+esc(x.category)+'</strong><button class="text" data-action="editBudget:'+x.id+'">Edit</button></div><p style="margin:7px 0">'+money(spent)+' <span class="muted">/ '+money(x.amount)+'</span></p><div class="bar '+(spent>x.amount?"red":"")+'"><div style="width:'+Math.min(100,spent/x.amount*100)+'%"></div></div><p class="small '+(spent>x.amount?"negative":"muted")+'" style="margin-top:7px">'+(spent>x.amount?money(spent-x.amount)+" over budget":money(x.amount-spent)+" remaining")+'</p></div>'}).join(""):'<div class="card">'+empty("No budgets yet","Set a monthly limit for a category or all expenses.","target")+'</div>',"newBudget","Add")+section("Savings goals",S.goals.length?S.goals.map(g=>'<div class="card"><div class="row" style="justify-content:space-between"><strong>'+esc(g.name)+'</strong><button class="text" data-action="editGoal:'+g.id+'">Edit</button></div><p style="margin:7px 0">'+money(g.saved)+' <span class="muted">/ '+money(g.target)+'</span></p><div class="bar"><div style="width:'+Math.min(100,g.saved/g.target*100)+'%"></div></div><p class="small muted" style="margin-top:7px">'+(g.date?"Target: "+formatted(g.date):"No target date")+' · '+Math.min(100,Math.round(g.saved/g.target*100))+'%</p><button class="outline full" style="margin-top:11px" data-action="goalAdd:'+g.id+'">Update saved amount</button><div class="rail">'+shortcut('Add contribution','goalPlus:'+g.id)+shortcut('History','goalHistory:'+g.id)+'</div><p class="note">'+(g.saved>=g.target?'Goal achieved':money(g.target-g.saved)+' remaining'+(g.date&&g.date>=day()?' · '+money(Math.ceil((g.target-g.saved)/Math.max(1,Math.ceil((daysBetween(g.date,day())+1)/30))))+' / month needed':''))+'</p></div>').join(""):'<div class="card">'+empty("No goals yet","Track an emergency fund, travel or a future purchase.","target")+'</div>',"newGoal","Add")+'<p class="note">Goal values are manually tracked allocations, not separate account balances or transactions.</p>'}
-function appVersion(){try{return NATIVE&&typeof Android.appVersion==="function"?Android.appVersion():"1.1.0"}catch(e){return "1.1.0"}}
+function appVersion(){try{return NATIVE&&typeof Android.appVersion==="function"?Android.appVersion():"1.3.0"}catch(e){return "1.3.0"}}
 function settingsBase(){let sms=NATIVE&&Android.smsGranted(),not=NATIVE&&Android.notificationsGranted();return '<h1>Settings</h1><button class="primary full" style="margin-top:15px" data-action="personal">Personalise Bachat & widgets</button><div class="section">'+section("Privacy & automation",'<div class="card"><div class="setting"><div class="meta"><strong>Bank SMS import</strong><small>'+(sms?"Permission granted":NATIVE?"Not granted":"Manual paste available in preview")+'</small></div>'+btn("Open","nav:sms")+'</div><div class="setting"><div class="meta"><strong>Payment notifications</strong><small>'+(not?"Permission granted":NATIVE?"Enable to receive reminders":"Android build required")+'</small></div>'+btn("Enable","notify")+'</div><div class="setting"><div class="meta"><strong>Hide balances on overview</strong><small>Mask amounts on Home and Accounts.</small></div><input type="checkbox" data-setting="mask" '+(S.settings.mask?"checked":"")+' aria-label="Hide balances"></div></div>')+section("Your data",'<div class="card">'+btn("Manage profiles & backups","nav:profile")+'</div>')+section("About",'<div class="card"><div class="row">'+logo()+'</div><p class="note">Version '+esc(appVersion())+' · '+esc(baseCurrency())+' ledger · Local storage<br>No cloud, bank login or Internet connection required.</p><p class="note">'+(NATIVE?"SMS access is optional. Android notifications may be delayed by battery restrictions.":"This offline browser preview cannot read Android SMS or schedule system notifications. Native features require the Android app build.")+'</p><p class="note">Encrypted backups use your passphrase. Keep it safe and store backup files securely.</p></div>')+'</div>'}
 document.addEventListener("focusin",e=>{
  let el=e.target;
@@ -946,10 +1128,10 @@ function prepareForm(form){
   form.showProblem(invalid.validationMessage||"Check this field.",invalid)
  },true)
 }
-function sheet(title,html,submit,label="Save",remove=null){
+function sheet(title,html,submit,label="Save",remove=null,stable=false){
  if(!document.getElementById("modal").innerHTML)returnFocus=document.activeElement;
 
- document.getElementById("modal").innerHTML='<div class="sheetOverlay" id="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="sheetTop"><h2>'+esc(title)+'</h2>'+iconBtn("close","close","Close")+'</div><form id="modalForm"><div class="sheetContent">'+html+'</div><div class="sheetFooter">'+(remove?'<button type="button" class="outline danger" id="removeItem">Delete</button>':"")+'<button type="submit" class="primary">'+esc(label)+'</button></div></form></div></div>';
+ document.getElementById("modal").innerHTML='<div class="sheetOverlay'+(stable?' stableSheet':'')+'" id="overlay"><div class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="sheetTop"><h2>'+esc(title)+'</h2>'+iconBtn("close","close","Close")+'</div><form id="modalForm"><div class="sheetContent">'+html+'</div><div class="sheetFooter">'+(remove?'<button type="button" class="outline danger" id="removeItem">Delete</button>':"")+'<button type="submit" class="primary">'+esc(label)+'</button></div></form></div></div>';
  localize(document.getElementById("modal"));let form=document.getElementById("modalForm");
  prepareForm(form);
  document.getElementById("app").inert=true;
@@ -962,7 +1144,9 @@ function sheet(title,html,submit,label="Save",remove=null){
  if(remove)document.getElementById("removeItem").onclick=async()=>{try{if(await remove()!==false&&modal()?.contains(document.getElementById("removeItem"))){closeSheet();render()}}catch(e){toast(e.message)}};
  document.getElementById("overlay").onclick=e=>{if(e.target.id==="overlay")closeSheet()};
 }
-function closeSheet(){document.getElementById("app").inert=false;closeCalculator();document.getElementById("modal").innerHTML="";if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null}
+function closeSheet(){
+
+ document.getElementById("app").inert=false;closeCalculator();document.getElementById("modal").innerHTML="";if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null}
 function readCSVRows(raw){
  validation(typeof raw==="string"&&raw.length<=500000,"CSV is too large.");
  let first=raw.split(/\r?\n/,1)[0],delimiter=[",",";","\t"].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
@@ -1045,8 +1229,8 @@ function splitForm(id){
   let splits=[];
   for(let i=0;i<4;i++){let amount=paise(f.get("amt"+i)||0);if(amount)splits.push({category:String(f.get("cat"+i)),amount})}
   validation(splits.length>=2&&splits.reduce((n,x)=>n+x.amount,0)===t.amount,"Split amounts must equal the original expense.");
-  t.splits=splits;save()
- },"Save split",t.splits?()=>{delete t.splits;save()}:null)
+  updateEntry(t,{splits});save()
+ },"Save split",t.splits?()=>{updateEntry(t,{splits:undefined});save()}:null)
 }
 function expectedRefunds(l=S){
  if(l===S&&viewIndex?.refunds)return viewIndex.refunds;
@@ -1072,11 +1256,11 @@ function expectRefund(id){
  '<p class="note">Already received · '+showMoney(received)+'. Record the refund when it arrives. Tracking alone leaves your balance unchanged.</p>'+
  (t.expectedRefund?tick("Stop tracking this refund","stop",false):""),f=>{
   validation(S.transactions.includes(t),"Reopen this purchase.");
-  if(f.has("stop"))delete t.expectedRefund;
+  if(f.has("stop"))updateEntry(t,{expectedRefund:undefined});
   else{
    let amount=paise(f.get("expected")),date=String(f.get("due"));
    validation(amount>0&&amount<=t.amount&&amount>=received&&date>=t.date,"Check the expected total against the purchase and refunds received.");
-   t.expectedRefund={amount,date}
+   updateEntry(t,{expectedRefund:{amount,date}})
   }
   save();toast(f.has("stop")?"Tracking stopped":"Refund tracked in Money to receive")
  },"Save")
@@ -1136,6 +1320,41 @@ function merchantControls(form){
  fields.type.addEventListener("change",load);
  load()
 }
+// Store small, per-entry diffs. Free text, attachment bytes and SMS identifiers never enter the log.
+const changeFields={type:"Transaction type",amount:"Amount",account:"Account",to:"To account",category:"Category",date:"Date",note:"Description",tags:"Tags",star:"Star",receipt:"Receipt",splits:"Split categories",expectedRefund:"Refund tracking",sms:"Bank message",payment:"Autopay"};
+function logChange(before,after){
+ const changes=[];
+ for(const k of Object.keys(changeFields)){
+  const a=before[k]||null,b=after[k]||null;
+  if(a===b||typeof a==="object"&&typeof b==="object"&&JSON.stringify(a)===JSON.stringify(b))continue;
+  changes.push(["amount","type","date","category","account","to"].includes(k)?[k,a,b]:[k]);
+ }
+ const previous=before.edits||[];
+ if(changes.length)after.edits=[{at:Date.now(),changes},...previous].slice(0,8);
+ else if(previous.length)after.edits=previous;
+}
+function updateEntry(t,patch){
+ const next={...t,...patch};
+ logChange(t,next);Object.assign(t,next);
+ for(const k of Object.keys(patch))if(patch[k]===undefined)delete t[k];
+}
+function validateEdits(t){
+ if(t.edits===undefined)return;
+ const validChange=x=>Array.isArray(x)&&Object.prototype.hasOwnProperty.call(changeFields,x[0])&&
+  (x.length===1||x.length===3&&x.slice(1).every(v=>v===null||(x[0]==="amount"?Number.isSafeInteger(v):typeof v==="string"&&v.length<=512)));
+ validation(Array.isArray(t.edits)&&t.edits.length<=8&&t.edits.every(e=>e&&Number.isSafeInteger(e.at)&&e.at>0&&e.at<8640000000000000&&Array.isArray(e.changes)&&e.changes.length>0&&e.changes.length<=Object.keys(changeFields).length&&e.changes.every(validChange)),"Invalid transaction history.");
+}
+function editHistory(t){
+ if(!t?.edits?.length)return "";
+ function label(k,v){
+  if(v==null)return "—";
+  if(k==="amount")return showMoney(v);
+  if(k==="account"||k==="to")return acct(v)?.name||tr("Previous account");
+  return k==="type"?tr(v[0]?.toUpperCase()+v.slice(1)):v;
+ }
+ return '<details class="editLog"><summary>'+tr("Change history")+' · '+t.edits.length+'</summary><small>'+tr("Latest 8 edits on this device or in your backup")+'</small>'+
+ t.edits.map(e=>'<div class="editEvent"><strong>'+esc(new Date(e.at).toLocaleString(localeName()))+'</strong>'+e.changes.map(([k,a,b])=>'<div>'+esc(tr(changeFields[k]))+(a===undefined?' · '+tr("Changed"):'<span data-user-text>'+esc(label(k,a))+' → '+esc(label(k,b))+'</span>')+'</div>').join("")+'</div>').join("")+'</details>'
+}
 function formTx(type="expense",old=null,prefill=null){
  if(old?.refundOf){sheet("Linked refund",'<p>Refund for an existing expense. Removing it updates the balance and spending totals.</p>',async()=>{if(await themedConfirm("Remove this refund?"))deleteTransaction(old);else return false},"Remove refund");return}
 
@@ -1145,7 +1364,7 @@ function formTx(type="expense",old=null,prefill=null){
  if(type==="transfer"&&S.accounts.length<2){toast("Add a second account to transfer money.");return}
  const t=old||prefill||{type,account:acct(S.settings.preferred)?.id||S.accounts[0].id,amount:0,date:day(),category:(CATS[type]||["Transfer"])[0],note:"",to:S.accounts[1]?.id};
  const types=[["expense","Expense"],["income","Income"],["transfer","Transfer"]];
- const html=(old?.type==="expense"? '<div class="rail">'+shortcut("Record refund","refund:"+old.id)+(!old.splits&&!foreign(acct(old.account))?shortcut(old.expectedRefund?"Edit refund tracking":"Track refund","expectRefund:"+old.id):"")+shortcut("Split categories","splitExpense:"+old.id)+'</div>' :"")+select("Transaction type","type",types,t.type)+field("Amount (₹)","amount","number",t.amount?(t.sourceUnits??t.amount)/100:"",'required min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"')+txTools()+accountsSelect("Account","account",t.account)+'<div class="note" id="projection"></div><div id="txExtra"></div>'+field("Date","date","date",t.date,'required max="'+day()+'"')+dateTools(old)+field("Description / merchant","note","text",t.note,'list="merchants" maxlength="150" placeholder="e.g. Grocery shopping"')+'<datalist id="merchants">'+[...new Set(S.transactions.slice(-200).reverse().map(x=>x.note).filter(Boolean))].slice(0,25).map(n=>'<option value="'+esc(n)+'"></option>').join('')+'</datalist>'+(old||prefill?'':'<div id="merchantHints"></div>')+splitTools()+tagTools(t)+receiptHtml(t)+(old?.sms?'<p class="note">Imported from bank SMS. Edits are local only.</p>':"");
+ const html=editHistory(old)+(old?.type==="expense"? '<div class="rail">'+shortcut("Record refund","refund:"+old.id)+(!old.splits&&!foreign(acct(old.account))?shortcut(old.expectedRefund?"Edit refund tracking":"Track refund","expectRefund:"+old.id):"")+shortcut("Split categories","splitExpense:"+old.id)+'</div>' :"")+select("Transaction type","type",types,t.type)+field("Amount (₹)","amount","number",t.amount?(t.sourceUnits??t.amount)/100:"",'required min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"')+txTools()+accountsSelect("Account","account",t.account)+'<div class="note" id="projection"></div><div id="txExtra"></div>'+field("Date","date","date",t.date,'required max="'+day()+'"')+dateTools(old)+field("Description / merchant","note","text",t.note,'list="merchants" maxlength="150" placeholder="e.g. Grocery shopping"')+'<datalist id="merchants">'+[...new Set(S.transactions.slice(-200).reverse().map(x=>x.note).filter(Boolean))].slice(0,25).map(n=>'<option value="'+esc(n)+'"></option>').join('')+'</datalist>'+(old||prefill?'':'<div id="merchantHints"></div>')+splitTools()+tagTools(t)+receiptHtml(t)+(old?.sms?'<p class="note">Imported from bank SMS. Edits are local only.</p>':"");
  function fillExtra(){let f=document.getElementById("modalForm"),ty=f.elements.type.value,ac=f.elements.account.value;document.getElementById("txExtra").innerHTML=ty==="transfer"?accountsSelect("To account","to",t.to,ac):select("Category","category",[...new Set([...cats(ty),...(t.type===ty&&t.category?[t.category]:[])])],t.category)}
  sheet(old?"Edit transaction":"Add transaction",html,f=>{
   let ty=f.get("type"),amount=paise(f.get("amount")),account=String(f.get("account")),date=String(f.get("date")),to=ty==="transfer"?String(f.get("to")):null;
@@ -1162,10 +1381,10 @@ function formTx(type="expense",old=null,prefill=null){
   }
   if(old?.splits)validation(ty===old.type&&amount===old.amount&&String(f.get("category"))===old.category,"Remove the split before changing the amount or category.");
   if(old?.expectedRefund)validation(ty==="expense"&&account===old.account&&date<=old.expectedRefund.date&&amount>=old.expectedRefund.amount,"Update refund tracking before changing the purchase.");
-  let tx={...(old?.expectedRefund?{expectedRefund:old.expectedRefund}:{}),...(old?.statementKey?{statementKey:old.statementKey}:{}),...(old?.splits?{splits:old.splits}:{}),...units,receipt:String(f.get("receipt")||""),tags:String(f.get("tags")||"").trim(),star:f.has("star"),id:old?.id||uid(),type:ty,amount,account,to,date,category:ty==="transfer"?"Transfer":String(f.get("category")),note:String(f.get("note")).trim(),created:old?.created||Date.now()};if(old?.sms){tx.sms=old.sms;tx.smsKeys=old.smsKeys;tx.smsRef=old.smsRef;}if(old?.payment){validation(ty===old.type&&account===old.account&&amount===old.amount,"This expense is linked to a paid autopay. Undo the paid status before changing its amount, account or type.");tx.payment=old.payment;}
-  if(old)S.transactions=S.transactions.map(x=>x.id===old.id?tx:x);else S.transactions.push(tx);save();toast(old?"Transaction updated.":"Transaction added.");
+  let tx={...(old?.expectedRefund?{expectedRefund:old.expectedRefund}:{}),...(old?.statementKey?{statementKey:old.statementKey}:{}),...(old?.splits?{splits:old.splits}:{}),...units,receipt:String(f.get("receipt")||""),tags:String(f.get("tags")||"").trim(),star:f.has("star"),id:old?.id||uid(),type:ty,amount,account,to,date,category:ty==="transfer"?"Transfer":String(f.get("category")),note:String(f.get("note")).trim(),created:old?.created||Date.now()};if(old?.sms){tx.sms=old.sms;tx.smsKeys=old.smsKeys;tx.smsRef=old.smsRef;if(old.date===date)tx.smsTime=old.smsTime;}if(old?.payment){validation(ty===old.type&&account===old.account&&amount===old.amount,"This expense is linked to a paid autopay. Undo the paid status before changing its amount, account or type.");tx.payment=old.payment;}
+  if(old){logChange(old,tx);S.transactions=S.transactions.map(x=>x.id===old.id?tx:x)}else S.transactions.push(tx);save();toast(old?"Transaction updated.":"Transaction added.");feedback(ty);
   if(NATIVE&&S.settings.haptics&&typeof Android.touchFeedback==="function")Android.touchFeedback();
- },"Save transaction",old?async()=>{if(!await themedConfirm("Delete this transaction and recalculate balances?"))return false;deleteTransaction(old);}:null);
+ },"Save transaction",old?async()=>{if(!await themedConfirm("Delete this transaction and recalculate balances?"))return false;deleteTransaction(old);}:null,true);
  function amountLabel(){
   let el=modal().elements,source=acct(el.account.value);
   el.amount.closest("label").querySelector("span").textContent="Amount ("+(source?.currency||baseCurrency())+")"+(foreign(source)?" · "+baseCurrency()+" "+(old?.account===source.id&&old.sourceRate||rateFor(source.currency))+" per unit":"");
@@ -1235,12 +1454,12 @@ function bulkEdit(){
   let type=String(f.get("type")),category=String(f.get("category")).trim(),chosen=eligible.filter((t,i)=>f.has("row"+i));
   validation(category&&chosen.length&&chosen.every(t=>t.type===type&&S.transactions.includes(t)),"Select records of one matching type.");
   if(!await themedConfirm("Update "+chosen.length+" categories?"))throw Error("Update cancelled.");
-  chosen.forEach(t=>t.category=category);save()
+  chosen.forEach(t=>updateEntry(t,{category}));save()
  },"Update categories")
 }
 function formAccount(old=null){
  let a=old||{name:"",type:"bank",opening:0,since:day(),last4:"",sender:""};
- sheet(old?"Edit account":"Add account",field("Account name","name","text",a.name,'required maxlength="60"')+select("Type","type",[["bank","Bank account"],["cash","Physical cash"],["wallet","Digital wallet"],["card","Credit card / liability"]],a.type)+(old?'<p class="note">Account currency · '+esc(a.currency||baseCurrency())+'</p>':select("Account currency","currency",currencyOptions(),S.settings.currency||"INR"))+cardFields(a)+appearance(a,old)+(old?shortcut(old.archived?"Restore account":"Archive account","archiveAccount:"+old.id):"")+(old?'<div class="rail">'+shortcut("Move up","moveAccount:"+old.id+":-1")+shortcut("Move down","moveAccount:"+old.id+":1")+'</div>':"")+field(old?"Opening balance ("+(a.currency||baseCurrency())+")":"Current balance in account currency","opening","number",(a.openingUnits??a.opening)/100,'required step="0.01" inputmode="decimal"')+'<div class="fields2">'+field("Last 4 digits (optional)","last4","text",a.last4||"",'maxlength="4" inputmode="numeric"')+field("Bank SMS sender ID (optional)","sender","text",a.sender||"",'maxlength="30" placeholder="HDFCBK"')+'</div><p class="note">'+(old?"Opening date: "+formatted(a.since)+". Changing the opening amount changes all later balances.":"Current amount becomes the starting balance today. For credit cards, enter outstanding debt as a negative amount.")+'</p><p class="note">Only enter the masked last four digits and bank sender ID, never a full account or card number.</p>',f=>{let name=String(f.get("name")).trim(),opening=paise(f.get("opening")),last4=String(f.get("last4")).trim(),sender=String(f.get("sender")).trim().toUpperCase(),type=String(f.get("type"));validation(name,"Enter an account name.");validation(!last4||/^\d{4}$/.test(last4),"Last four digits must be exactly four numbers.");validation(!sender||/^[A-Z0-9-]+$/.test(sender),"Enter a sender ID containing letters, digits or hyphens only.");let id=old?.id||uid(),floor=paise(f.get('floor')||0);validation(floor>=0,"Check warning balance");let card={},currency=old?(a.currency||baseCurrency()):f.get("currency");
+ sheet(old?"Edit account":"Add account",field("Account name","name","text",a.name,'required maxlength="60"')+select("Type","type",[["bank","Bank account"],["cash","Physical cash"],["wallet","Digital wallet"],["card","Credit card / liability"]],a.type)+(old?'<p class="note">Account currency · '+esc(a.currency||baseCurrency())+'</p>':select("Account currency","currency",currencyOptions(),S.settings.currency||"INR"))+cardFields(a)+appearance(a,old)+select("Card finish","finish",[["plain","Solid"],["wash","Colour wash"],["lines","Contour"],["band","Colour stripe"]],a.finish)+(old?shortcut(old.archived?"Restore account":"Archive account","archiveAccount:"+old.id):"")+(old?'<div class="rail">'+shortcut("Move up","moveAccount:"+old.id+":-1")+shortcut("Move down","moveAccount:"+old.id+":1")+'</div>':"")+field(old?"Opening balance ("+(a.currency||baseCurrency())+")":"Current balance in account currency","opening","number",(a.openingUnits??a.opening)/100,'required step="0.01" inputmode="decimal"')+'<div class="fields2">'+field("Last 4 digits (optional)","last4","text",a.last4||"",'maxlength="4" inputmode="numeric"')+field("Bank SMS sender ID (optional)","sender","text",a.sender||"",'maxlength="30" placeholder="HDFCBK"')+'</div><p class="note">'+(old?"Opening date: "+formatted(a.since)+". Changing the opening amount changes all later balances.":"Current amount becomes the starting balance today. For credit cards, enter outstanding debt as a negative amount.")+'</p><p class="note">Only enter the masked last four digits and bank sender ID, never a full account or card number.</p>',f=>{let name=String(f.get("name")).trim(),opening=paise(f.get("opening")),last4=String(f.get("last4")).trim(),sender=String(f.get("sender")).trim().toUpperCase(),type=String(f.get("type"));validation(name,"Enter an account name.");validation(!last4||/^\d{4}$/.test(last4),"Last four digits must be exactly four numbers.");validation(!sender||/^[A-Z0-9-]+$/.test(sender),"Enter a sender ID containing letters, digits or hyphens only.");let id=old?.id||uid(),floor=paise(f.get('floor')||0);validation(floor>=0,"Check warning balance");let card={},currency=old?(a.currency||baseCurrency()):f.get("currency");
  if(currency!==baseCurrency()){
   let openingRate=a.openingRate||rateFor(currency);
   card={currency,openingUnits:opening,openingRate};
@@ -1250,7 +1469,7 @@ function formAccount(old=null){
   for(let k of ["creditLimit","statement","minimum"])card[k]=paise(f.get(k)||0);
   card.statementDate=f.get("statementDate");card.dueDate=f.get("dueDate");card.statementDay=Number(f.get("statementDay")||0);card.dueDay=Number(f.get("dueDay")||0);validateCard(card)
  }
- if(f.has('preferred'))S.settings.preferred=id;else if(S.settings.preferred===id)delete S.settings.preferred;let obj={...a,...card,id,floor,pin:f.has('pin'),memo:f.get("memo"),tint:f.get("tint"),photo:f.get("photo"),symbol:f.get("symbol"),name,type,opening,last4,sender,since:old?.since||day(),sinceMs:old?.sinceMs||Date.now()};if(old)S.accounts=S.accounts.map(x=>x.id===old.id?obj:x);else S.accounts.push(obj);save();toast("Account saved.")},"Save account",old?async()=>{validation(S.accounts.length>1,"Keep at least one account.");validation(!S.transactions.some(t=>t.account===old.id||t.to===old.id)&&!S.autopays.some(p=>p.account===old.id),"This account has transactions or plans. Delete or move them first.");if(!await themedConfirm("Delete "+old.name+"?"))return false;S.accounts=S.accounts.filter(x=>x.id!==old.id);save()}:null)
+ if(f.has('preferred'))S.settings.preferred=id;else if(S.settings.preferred===id)delete S.settings.preferred;let obj={...a,...card,id,floor,finish:f.get("finish"),pin:f.has('pin'),memo:f.get("memo"),tint:f.get("tint"),photo:f.get("photo"),symbol:f.get("symbol"),name,type,opening,last4,sender,since:old?.since||day(),sinceMs:old?.sinceMs||Date.now()};if(old)S.accounts=S.accounts.map(x=>x.id===old.id?obj:x);else S.accounts.push(obj);save();toast("Account saved.")},"Save account",old?async()=>{validation(S.accounts.length>1,"Keep at least one account.");validation(!S.transactions.some(t=>t.account===old.id||t.to===old.id)&&!S.autopays.some(p=>p.account===old.id),"This account has transactions or plans. Delete or move them first.");if(!await themedConfirm("Delete "+old.name+"?"))return false;S.accounts=S.accounts.filter(x=>x.id!==old.id);save()}:null)
  let typeField=modal().elements.type;
  typeField.onchange=()=>{let box=document.getElementById("cardFields");box.hidden=typeField.value!=="card";box.querySelectorAll("input").forEach(x=>x.disabled=box.hidden)};
  typeField.onchange()
@@ -1260,7 +1479,7 @@ function formPay(old=null,prefill=null){
  sheet(old?"Edit payment plan":"New payment plan",field("Payment name","name","text",a.name,'required maxlength="80" placeholder="e.g. Netflix, rent, EMI"')+field("Amount per payment (₹)","amount","number",a.amount?a.amount/100:"",'required min="0.01" step="0.01" inputmode="decimal"')+accountsSelect("Debit account","account",a.account)+select("Category","category",cats("expense"),a.category)+select("Frequency","frequency",[["weekly","Weekly"],["monthly","Monthly"],["quarterly","Every 3 months"],["yearly","Yearly"],["once","One time"]],a.frequency)+'<div class="fields2">'+field("First due date","start","date",a.start,"required")+field("Last valid date (optional)","end","date",a.end)+'</div><div class="rail">'+[3,6,12,24,0].map(n=>shortcut(n?n+' months':'Ongoing','term:'+n)).join("")+'</div><b id="termHint" class="medium"></b><p class="note">Monthly plans preserve the original day, using the last day in shorter months. Leave the end date blank for ongoing plans.</p><div class="lightBanner">'+I("bell")+'<div class="small">Local reminders 7 days and 1 day before each payment and the plan end date, around 9 AM. Mark a debit as paid after verifying it.</div></div>',f=>{
  let name=String(f.get("name")).trim(),amount=paise(f.get("amount")),start=String(f.get("start")),end=String(f.get("end"));validation(name&&amount>0,"Enter a payment name and positive amount.");validation(!end||end>=start,"End date must be on or after the first date.");let obj={...a,id:old?.id||uid(),name,amount,account:String(f.get("account")),category:String(f.get("category")),frequency:String(f.get("frequency")),start,end}; if(old)S.autopays=S.autopays.map(x=>x.id===old.id?obj:x);else S.autopays.push(obj);save();toast("Payment plan saved.")},"Save plan",old?async()=>{if(!await themedConfirm("Delete this recurring plan? Recorded transactions will remain."))return false;S.autopays=S.autopays.filter(x=>x.id!==old.id);save()}:null);termHint()
 }
-function markPaid(id,date){let p=S.autopays.find(x=>x.id===id);if(!p||p.paid.includes(date))return;let suggested=S.transactions.filter(t=>!t.financeLink&&t.type==="expense"&&t.account===p.account&&t.amount===p.amount&&t.date>=addDays(date,-3)&&t.date<=addDays(date,3)&&!t.payment);let options=[["new","Record a new expense"],["only","Mark paid without adding an expense"],...suggested.map(t=>[t.id,"Link existing: "+(t.note||t.category)+" · "+formatted(t.date)])];sheet("Mark as paid",'<div class="card"><strong>'+esc(p.name)+'</strong><p>'+money(p.amount)+' · due '+formatted(date)+'</p></div>'+select("How to record this payment","method",options,suggested.length?suggested[0].id:"new")+field("Actual debit date","date","date",date>day()?day():date,'required max="'+day()+'"')+'<p class="note">If the bank SMS was already imported, link that expense to avoid counting the same payment twice.</p>',f=>{let method=String(f.get("method"));if(method==="new"){let d=String(f.get("date"));validation(d>=acct(p.account).since&&d<=day(),"Choose a date on or after the opening date.");S.transactions.push({id:uid(),type:"expense",amount:p.amount,account:p.account,to:null,date:d,category:p.category||"Subscriptions",note:p.name,created:Date.now(),payment:id+"|"+date})}else if(method!=="only"){let t=S.transactions.find(x=>x.id===method);validation(t&&!t.payment,"Expense has already been linked.");t.payment=id+"|"+date}p.paid.push(date);save();toast("Payment marked as paid.")},"Confirm payment")}
+function markPaid(id,date){let p=S.autopays.find(x=>x.id===id);if(!p||p.paid.includes(date))return;let suggested=S.transactions.filter(t=>!t.financeLink&&t.type==="expense"&&t.account===p.account&&t.amount===p.amount&&t.date>=addDays(date,-3)&&t.date<=addDays(date,3)&&!t.payment);let options=[["new","Record a new expense"],["only","Mark paid without adding an expense"],...suggested.map(t=>[t.id,"Link existing: "+(t.note||t.category)+" · "+formatted(t.date)])];sheet("Mark as paid",'<div class="card"><strong>'+esc(p.name)+'</strong><p>'+money(p.amount)+' · due '+formatted(date)+'</p></div>'+select("How to record this payment","method",options,suggested.length?suggested[0].id:"new")+field("Actual debit date","date","date",date>day()?day():date,'required max="'+day()+'"')+'<p class="note">If the bank SMS was already imported, link that expense to avoid counting the same payment twice.</p>',f=>{let method=String(f.get("method"));if(method==="new"){let d=String(f.get("date"));validation(d>=acct(p.account).since&&d<=day(),"Choose a date on or after the opening date.");S.transactions.push({id:uid(),type:"expense",amount:p.amount,account:p.account,to:null,date:d,category:p.category||"Subscriptions",note:p.name,created:Date.now(),payment:id+"|"+date})}else if(method!=="only"){let t=S.transactions.find(x=>x.id===method);validation(t&&!t.payment,"Expense has already been linked.");updateEntry(t,{payment:id+"|"+date})}p.paid.push(date);save();toast("Payment marked as paid.")},"Confirm payment")}
 function formBudget(old=null){let b=old||{category:"All expenses",amount:0};sheet(old?"Edit budget":"New monthly budget",select("Category","category",["All expenses",...cats("expense")],b.category)+field("Monthly limit (₹)","amount","number",b.amount?b.amount/100:"",'required min="0.01" step="0.01"'),f=>{let category=String(f.get("category")),amount=paise(f.get("amount"));validation(amount>0,"Enter a positive amount.");validation(!S.budgets.some(x=>x.category===category&&x.id!==old?.id),"A budget already exists for this category.");let obj={id:old?.id||uid(),category,amount};if(old)S.budgets=S.budgets.map(x=>x.id===old.id?obj:x);else S.budgets.push(obj);save();toast("Budget saved.")},"Save budget",old?async()=>{if(!await themedConfirm("Delete budget?"))return false;S.budgets=S.budgets.filter(x=>x.id!==old.id);save()}:null)}
 function formGoal(old=null){let g=old||{name:"",target:0,saved:0,date:""};sheet(old?"Edit savings goal":"New savings goal",field("Goal name","name","text",g.name,'required maxlength="80"')+field("Target amount (₹)","target","number",g.target?g.target/100:"",'required min="0.01" step="0.01"')+field("Already saved (₹)","saved","number",g.saved/100,'required min="0" step="0.01"')+field("Target date (optional)","date","date",g.date),f=>{let name=String(f.get("name")).trim(),target=paise(f.get("target")),saved=paise(f.get("saved"));validation(name&&target>0&&saved>=0,"Enter a valid goal and amounts.");let obj={...g,id:old?.id||uid(),name,target,saved,date:String(f.get("date"))};if(old)S.goals=S.goals.map(x=>x.id===old.id?obj:x);else S.goals.push(obj);save();toast("Goal saved.")},"Save goal",old?async()=>{if(!await themedConfirm("Delete savings goal?"))return false;S.goals=S.goals.filter(x=>x.id!==old.id);save()}:null)}
 // SMS parsing is conservative: no OTP, failed/pending alerts, balance-only or ambiguous direction.
@@ -1292,10 +1511,10 @@ const bankRules=[
  ["RBL Bank","RBLBNK|RBLBKN","RBL Bank"]
 ];
 function bankName(sender,body){let id=normSender(sender);return bankRules.find(r=>new RegExp("^(?:"+r[1]+")$","i").test(id))?.[0]||bankRules.find(r=>new RegExp("\\b(?:"+r[2]+")\\b","i").test(body))?.[0]||""}
-const currency="(?:₹|INR(?![A-Za-z])|Rs\\.?|rupees?\\b)",numberMoney="([0-9][0-9,]*(?:\\.[0-9]{1,2})?)(?![0-9]|\\.[0-9])";
+const currency="(?:₹|(?<![A-Za-z])(?:INR(?![A-Za-z])|Rs\\.?|rupees?\\b))",numberMoney="([0-9][0-9,]*(?:\\.[0-9]{1,2})?)(?![0-9]|\\.[0-9])";
 function amountIn(s){let m=String(s).match(new RegExp(currency+"\\s*[:.]?\\s*"+numberMoney,"i"));if(!m)m=String(s).match(new RegExp(numberMoney+"\\s*"+currency,"i"));if(!m)return null;try{return paise(m[1])}catch(e){return null}}
 function paymentDate(raw,when){
- let m=raw.match(/\b(?:on|dated)\s+(\d{1,2})[-/. ]?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\d{1,2})[-/. ]?(\d{4}|\d{2})\b/i);
+ let m=raw.match(/\b(?:on|dated)\s+(\d{2})(\d{2})(\d{4})\b/i)||raw.match(/\b(?:on|dated)\s+(\d{1,2})[-/. ]?(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|\d{1,2})[-/. ]?(\d{4}|\d{2})\b/i);
  if(!m)return {date:day(new Date(when)),explicit:false};
  let mo=/^[0-9]+$/.test(m[2])?Number(m[2]):["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(m[2].toLowerCase())+1;
  let y=Number(m[3])+(m[3].length===2?2000:0),d=y+"-"+String(mo).padStart(2,"0")+"-"+String(Number(m[1])).padStart(2,"0");
@@ -1313,23 +1532,38 @@ function accountDigits(s,wallet){
  return s.match(/\b(?:card|wallet)\b\s*(?:number|no\.?|ending(?: in| with)?)?\s*[:#.-]?\s*[x*•\s]*(\d{3,20})(?!\d)/i)?.[1].slice(-4)||""
 }
 // Anchor the amount to its label. Never search forward for an unrelated payment.
-const balanceLabel=/\b(?:(?:avl|avail|avbl|avlbl|avlb|available|closing|remaining|new|current|clear|net|wallet|a\/c)\.?\s*)?bal(?:ance)?(?![a-z])\.?/gi;
+const balanceLabel=/\b(?:(avl|avail|avbl|avlbl|avlb|available|closing|remaining|new|current|clear|clr|total|net|wallet|a\/c)\.?\s*)?bal(?:ance)?\b\.?/gi;
+const smsMoneyFormat=/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d{1,2})?$/;
 function smsBalance(text){
- let matches=[...text.matchAll(balanceLabel)];
- if(!matches.length)return {main:text,reported:null};
- let first=matches[0],main=text.slice(0,first.index),reported=null;
- if(matches.length!==1||/\b(?:minimum|min|opening|average|avg|outstanding|credit limit|due|reward|points|loan|ledger|hold|blocked|lien)\s*$/i.test(main))return {main,reported};
- let tail=text.slice(first.index+first[0].length);
- // "Available balance in your A/c XX1234 is Rs. ..." — never read the suffix as money.
- tail=tail.replace(/^\s*(?:in|of|for)\s+(?:your\s+)?(?:a\/?c|account|acct)\s*(?:no\.?\s*)?[x*•\d -]{4,28}(?=\s*[:=]|\s+is\b|\s+(?:rs|inr|₹))/i,"");
- let match=tail.match(/^\s*(?:(?:is|of|in)\s*)?[:=]?\s*(?:(?:rs\.?|inr|₹|rupees?)\s*[:=]?\s*)?([+-]?)\s*(\d+(?:,\d+)*(?:\.\d{1,2})?)(?!\d|[.,/:/-]\d)(?:\s*(cr|dr))?\b/i);
- if(match){
-  let [,sign,value,side]=match;
-  if(/^\s*(?:%|(?:lakh|lac|crore|million|points|usd|eur|gbp)\b)/i.test(tail.slice(match[0].length)))return {main,reported};
-  if(!/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})+,\d{3})(?:\.\d{1,2})?$/.test(value))return {main,reported};
-  try{reported=paise(value)*(sign==="-"||/^dr$/i.test(side)?-1:1)}catch(e){}
+ const balances=[],chunks=[];
+ let cursor=0;
+ for(const label of text.matchAll(balanceLabel)){
+  const start=label.index+label[0].length;
+  const tail=text.slice(start);
+  const context=tail.match(/^\s*(?:in|of|for)\s+(?:your\s+)?(?:a\/?c|account|acct)\s*(?:no\.?\s*)?[x*•\d -]{4,28}(?=\s*[:=]|\s+is\b|\s+(?:rs|inr|₹))/i)?.[0]||"";
+  const amountText=tail.slice(context.length);
+  const match=amountText.match(/^\s*(?:(?:is|of|in)\b\s*)?[:=]?\s*(?:(?:rs\.?|inr\.?|₹|rupees?)\s*[:=]?\s*)?([+-]?)\s*(\d+(?:,\d+)*(?:\.\d{1,2})?)(?!\d|[.,/:/-]\d)(?:\s*(cr|dr))?\b/i);
+  if(!match){
+   // An incomplete labeled amount must never become the transaction amount.
+   if(label[1]&&/^\s*(?:[:=]|(?:is|rs|inr)\b|₹)/i.test(amountText)){
+    chunks.push(text.slice(cursor,label.index));cursor=text.length;break;
+   }
+   continue;
+  }
+  chunks.push(text.slice(cursor,label.index));
+  cursor=start+context.length+match[0].length;
+  const [,sign,value,side]=match;
+  const before=text.slice(0,label.index);
+  if(/\b(?:minimum|min|opening|average|avg|outstanding|credit limit|due|reward|points|loan|ledger|hold|blocked|lien)\.?\s*$/i.test(before)||
+     /^\s*(?:%|(?:lakh|lac|crore|million|points|usd|eur|gbp)\b)/i.test(text.slice(cursor))||
+     !smsMoneyFormat.test(value))continue;
+  const qualifier=(label[1]||"").toLowerCase();
+  const kind=qualifier==="total"?"Total balance":/^(clear|clr)$/.test(qualifier)?"Cleared balance":"Reported balance";
+  try{balances.push({kind,raw:text.slice(label.index,cursor),amount:paise(value)*(sign==="-"||/^dr$/i.test(side)?-1:1)})}catch(e){}
  }
- return {main,reported}
+ chunks.push(text.slice(cursor));
+ const unique=new Set(balances.map(v=>v.amount));
+ return {main:chunks.join(" ; "),reported:unique.size===1?balances[0].amount:null,balances};
 }
 function merchantInfo(body,type){
  let m=body.match(/\b(?:info|merchant|payee|beneficiary)\s*[:=-]\s*(?:UPI[- /])?([^;\n.]{2,60})/i)||body.match(/\b(?:paid to|purchase at|spent at|sent to|received from)\s+([^;\n.]{2,60})/i);
@@ -1339,13 +1573,55 @@ function merchantInfo(body,type){
  let category=rules.find(r=>r[0].test(body))?.[1]||"Other";if(!CATS[type].includes(category))category="Other";
  let known=body.match(/\b(?:Swiggy|Zomato|Blinkit|Zepto|BigBasket|Uber|Rapido|Amazon|Flipkart|Myntra|Netflix|Spotify|MakeMyTrip|IRCTC)\b/i);if(type==="income"&&/\b(?:cashback|refund|reversal|reversed)\b/i.test(body))category="Refund";if(type==="expense"&&/\b(?:bank charges?|service fee|annual fee|maintenance fee)\b/i.test(body))category="Bills & utilities";return {merchant:value&&!/@|\d{5}/.test(value)?value.slice(0,60):known?known[0]:"",category}
 }
+// Excerpts and card details stay in the review queue only.
+function smsProof(c){
+ const text=c.body.replace(/\s+/g," ").trim();
+ const phrases=[...(c.figures||[]),...(c.balances||[]).map(x=>x.raw),...(c.amountWords||[]),c.verb].filter(Boolean);
+ if(!phrases.length)return esc(text);
+ const pattern=new RegExp(phrases.sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^$(){}|[\]\\]/g,"\\$&")).join("|"),"gi");
+ let html="",start=0;
+ for(const m of text.matchAll(pattern)){
+  html+=esc(text.slice(start,m.index))+"<mark>"+esc(m[0])+"</mark>";start=m.index+m[0].length;
+ }
+ return html+esc(text.slice(start));
+}
+function smsTime(text,date){
+ const m=text.match(/\b(?:at\s+|on\s+(?:\d{1,2}[-/. ](?:[A-Za-z]{3}|\d{1,2})[-/. ]\d{2,4}|\d{8})\s+)(\d{1,2}):([0-5]\d)(?::([0-5]\d))?\s*(am|pm)?\b/i);
+ if(!m)return null;
+ let hour=Number(m[1]);
+ if(m[4]){
+  if(hour<1||hour>12)return null;
+  hour=hour%12+(/pm/i.test(m[4])?12:0);
+ }
+ if(hour>23)return null;
+ const instant=dateOf(date);instant.setHours(hour,Number(m[2]),Number(m[3]||0),0);
+ return instant.getTime();
+}
+function mappedSender(a,sender){
+ return senderMatches(a.sender,sender)||Array.isArray(a.smsSenders)&&a.smsSenders.some(x=>x?.last4===a.last4&&senderMatches(x.sender,sender));
+}
+function rememberSender(a,sender,last4){
+ const normalized=normSender(sender);
+ validation(/^[A-Z0-9-]{3,30}$/.test(normalized)&&/^\d{4}$/.test(last4)&&(!a.last4||a.last4===last4),"Verify the sender and last four digits first.");
+ a.last4=last4;
+ if(!a.sender)a.sender=normalized;
+ else if(!mappedSender(a,normalized))a.smsSenders=[...(Array.isArray(a.smsSenders)?a.smsSenders:[]),{sender:normalized,last4}].slice(-12);
+}
 function smsAnalysis(body,sender="",when=Date.now()){
  const reject=reason=>({reason,c:null});
  let original=String(body||""),b=original.replace(/\s+/g," ").trim();
  if(!b||b.length>4096)return reject("Empty or oversized message");
- if(/\b(?:mandate|autopay|auto[ -]debit|standing instruction)\b/i.test(b)&&/\b(?:created|registered|modified|cancelled|paused|scheduled|due|will be)\b/i.test(b))return reject("Mandate notice — check Autopay manually");
+ if(/\b(?:mandate|autopay|auto[ -]debit|standing instruction)\b/i.test(b)&&/\b(?:set|created|registered|modified|cancelled|revoked|paused|scheduled|due|will be)\b/i.test(b))return reject("Mandate notice — check Autopay manually");
  if(/\b(?:otp|one.time password|verification code|do not share this code|failed|declined|unsuccessful|pending|will be debited|will be deducted|due on|upcoming|mandate (?:created|registered|modified)|autopay (?:set|registered)|requested|request money|not (?:been )?(?:debited|credited)|will be credited|to be debited|scheduled|payment request)\b/i.test(b))return reject("Authentication, failed, pending or future payment");
- let {main,reported}=smsBalance(b);
+ if(/\b(?:digital rupee|digital money|special tokens)\b/i.test(b)&&
+    /\b(?:expir(?:es|ed|y)|use (?:it )?before|use by|special (?:purpose|tokens))\b/i.test(b))
+  return reject("Digital Rupee token notice");
+ const figures=[];
+ const cardField=/\b(?:(?:total\s+)?outstanding(?:\s+(?:balance|amount|bal))?|(?:card|total)\s+outstanding|(?:(?:available|avl\.?|remaining|total|sanctioned)\s+)?credit\s+(?:limit|available)|(?:available|avl\.?)\s+(?:credit|limit)|(?:minimum|total)\s+(?:amount\s+)?due)\s*(?:is|of)?\s*[:=-]?\s*(?:(?:rs\.?|inr\.?|₹)\s*)?[\d,]+(?:\.\d{1,2})?/gi;
+ const cleaned=b.replace(cardField,raw=>{figures.push(raw);return " ; "});
+ let {main,reported,balances}=smsBalance(cleaned);
+ if(/\b(?:debit|payment|transaction|amount|purchase)\s+(?:has been |was |is )?reversed\b/i.test(main)&&!/\bcredited\b/i.test(main))
+  main=main.replace(/\breversed\b/i,"refunded");
  // Expand short debit/credit notation only around a currency amount, never a balance suffix.
  main=main.replace(/\b(Dr|Cr)\.?(?=\s+(?:(?:by|with|for|of)\s+)?(?:INR|Rs\.?|₹)\s*\d)/gi,(_,v)=>/^dr$/i.test(v)?"debited":"credited")
           .replace(/\b(Dr|Cr)\.?(?=\s+(?:from|to|in)\s+(?:your\s+)?(?:a\/?c|acct|account)\b)/gi,(_,v)=>/^dr$/i.test(v)?"debited":"credited");
@@ -1355,7 +1631,7 @@ function smsAnalysis(body,sender="",when=Date.now()){
  let verbs=[...main.matchAll(/\b(debited|credited|spent|withdrawn|deducted|charged|paid|deposited|received|refunded|sent)\b/gi)];
  if(!verbs.length){
   if(reported!==null&&(!/\b(?:minimum|maintain|offer|reward|outstanding|due|loan|points|limit|credit card|statement|cashback|deposit scheme)\b/i.test(b)))return {reason:"Balance-only message",c:null,balanceOnly:{reported,when,sender,wallet,bank}};
-  return reject("No completed debit or credit")
+  return reject("No completed payment found")
  }
  let debit=v=>/^(debited|spent|withdrawn|deducted|charged|paid|sent)$/i.test(v);
  let first=verbs[0],both=verbs.some(v=>debit(v[1])!==debit(first[1]));
@@ -1368,34 +1644,69 @@ function smsAnalysis(body,sender="",when=Date.now()){
   strong=local||wallet;
   if(both&&!strong)return reject("Conflicting debit and credit; review manually");
  }
- let amount=amountIn(main);if(!amount||amount<0)return reject("No valid INR transaction amount");
- // More than one currency amount before the balance is ambiguous, unless it repeats.
- let amounts=[...main.matchAll(new RegExp(currency+"\\s*[:.]?\\s*"+numberMoney,"gi"))].map(m=>{try{return paise(m[1])}catch(e){return null}});
- if(new Set(amounts).size>1)return reject("Multiple transaction amounts; review manually");
+ const moneyPattern=new RegExp(currency+"\\s*[:.]?\\s*"+numberMoney+"|(?<![\\w@])"+numberMoney+"\\s*"+currency+"(?!\\s*\\d)","gi");
+ const choices=new Map();
+ for(const token of main.matchAll(moneyPattern)){
+  const raw=token[1]||token[2];
+  if(!smsMoneyFormat.test(raw))continue;
+  try{const n=paise(raw);if(n>0)choices.set(n,token[0])}catch(e){}
+ }
+ const amounts=[...choices.keys()],amountWords=[...choices.values()];
+ if(!amounts.length)return reject("No transaction amount found");
+ if(both&&amounts.length>1)return reject("Multiple payments with different directions");
+ const amount=amounts.length===1?amounts[0]:null;
  let last4=accountDigits(main,wallet);
  let suffixes=accountSuffixes(b);
- if(suffixes.length>1){last4="";reported=null}
+ if(suffixes.length>1){last4="";reported=null;balances=[]}
  else if(!wallet&&suffixes.length===1&&!last4)last4=suffixes[0];
  let ref=b.match(/\b(?:UPI\s*(?:ref(?:erence)?|RRN|txn)|ref(?:erence)?|RRN|UTR|txn\s*(?:id|ref))\s*[.]?\s*(?:no\.?|number)?\s*[:#.-]?\s*([A-Z0-9]{8,30})\b/i)||b.match(/\bUPI\s*[:#]?\s*(\d{8,30})\b/i);
+ const previousRef=ref;
+ if(!ref&&wallet)ref=b.match(/\beINR\s*[:#]\s*([A-Z0-9]{8,30})\b/i);
+ if(!ref&&bank==="Central Bank of India")ref=b.match(/(?:^|[.\s])(\d{12})\s*\.\s*-?\s*CBoI\s*$/i);
+ if(!ref)ref=b.match(/\b(?:UPI[\s/-]*(?:ID|reference|transaction ID)|transaction ID|bank ref|UTR)[\s.:#/-]+([A-Z0-9]{8,30})\b/i);
  let reference=ref?.[1]?.toUpperCase()||"",refKey=reference?hash(reference):"";
  let legacy=reference?"ref-"+hash(reference+"|"+type+"|"+amount):"sms-"+hash(b.toLowerCase());
- let fingerprint=reference?legacy:"sms-"+hash(normSender(sender)+"|"+b.toLowerCase()+"|"+Math.floor(when/60000));
- let dates=paymentDate(main,when),eligible=S.accounts.filter(a=>!a.archived&&a.type!=="cash"&&(!wallet||a.type==="wallet")&&last4&&a.last4===last4);
- let exact=eligible.filter(a=>senderMatches(a.sender,sender)),byWallet=wallet?S.accounts.filter(a=>!a.archived&&a.type==="wallet"&&senderMatches(a.sender,sender)&&(!last4||a.last4===last4)):[],match=exact.length===1?exact[0]:eligible.length===1?eligible[0]:byWallet.length===1?byWallet[0]:null;
- let safe=!!(baseCurrency()==="INR"&&exact.length===1&&!foreign(match)&&strong&&!dates.invalid&&eligible.length>=1&&match&&dates.date>=match.since&&when>=(match.sinceMs||dateOf(match.since).getTime())&&dates.date<=day()&&(!dates.explicit||dates.date>match.since));
+ const deliveryKey="sms-"+hash(normSender(sender)+"|"+b.toLowerCase()+"|"+Math.floor(when/60000));
+ const priorKeys=reference&&!previousRef?[deliveryKey,deliveryKey+"-"+hash(String(when)),"sms-"+hash(b.toLowerCase())]:[];
+ let fingerprint=reference&&amount?legacy:deliveryKey;
+ let dates=paymentDate(main,when);
+ let accountType=wallet?"wallet":suffixes.length?"bank":/\b(?:credit card|card ending)\b/i.test(main)?"card":null;
+ let senderBank=bankName(sender,"");
+ let eligible=S.accounts.filter(a=>{
+  if(a.archived||a.type==="cash"||(accountType&&a.type!==accountType)||!last4||a.last4!==last4)return false;
+  const mappedBank=bankName(a.sender,"");
+  return mappedSender(a,sender)||!senderBank||!mappedBank||senderBank===mappedBank;
+ });
+ let exact=eligible.filter(a=>mappedSender(a,sender)),byWallet=wallet?S.accounts.filter(a=>!a.archived&&a.type==="wallet"&&senderMatches(a.sender,sender)&&(!last4||a.last4===last4)):[],match=exact.length===1?exact[0]:eligible.length===1?eligible[0]:byWallet.length===1?byWallet[0]:null;
+ const ambiguous=exact.length>1||(!exact.length&&eligible.length>1)||(!match&&byWallet.length>1);
+ if(ambiguous)match=null;
+ // Reference alone cannot distinguish different accounts. Legacy hashes are read only.
+ if(reference&&amount){
+  const scope=match&&!ambiguous?match.id:last4&&!ambiguous?normSender(sender)+"|"+last4:deliveryKey;
+  fingerprint=legacy+"-"+hash(scope);
+ }else if(!amount)legacy="sms-"+hash(b.toLowerCase());
+ const eventAt=smsTime(main,dates.date);
+ let safe=!!(amount&&baseCurrency()==="INR"&&exact.length===1&&!foreign(match)&&strong&&!dates.invalid&&eligible.length>=1&&match&&dates.date>=match.since&&dates.date<=day());
  let {merchant,category}=merchantInfo(main,type);
+ if(/\batm\s+(?:fee|charges?)\b/i.test(main))category="Bills & utilities";
+ const cardPayment=/\b(?:credit card bill|payment (?:towards|for|received for) (?:your )?(?:credit )?card|card (?:bill )?(?:payment|repayment))\b/i.test(main);
+ if(cardPayment||figures.length||/\brefunded\b/i.test(main))safe=false;
  let merchantKey=merchant?hash(merchant.toLowerCase().trim()):"";
- let learned=merchantKey&&S.settings.smsCategories?.[type+"-"+merchantKey];
+ let learned=merchantKey&&(S.settings.smsCategories?.[type+"-"+match?.id+"-"+merchantKey]||S.settings.smsCategories?.[type+"-"+merchantKey]);
  if(cats(type).includes(learned))category=learned;category=applyMerchantRule(merchant,type,category);if(/\b(?:reversal|reversed|refund|cashback)\b/i.test(main))safe=false;
- return {reason:"Parsed",c:{fingerprint,legacy,body:original,sender:String(sender),when,date:dates.date,explicitDate:dates.explicit,invalidDate:!!dates.invalid,amount,type,last4,account:match?.id||"",safe,ref:reference,refKey,bank,wallet,reported,merchant,merchantKey,category}};
+ return {reason:"Parsed",c:{fingerprint,legacy,priorKeys,cardPayment,ambiguous,eventAt,figures,amounts,amountWords,verb:first[0],body:original,sender:String(sender),when,date:dates.date,explicitDate:dates.explicit,invalidDate:!!dates.invalid,amount,type,last4,account:match?.id||"",safe,ref:reference,refKey,bank,wallet,reported,balances,merchant,merchantKey,category}};
 }
 function parseSMS(body,sender="",when=Date.now()){return smsAnalysis(body,sender,when).c}
-function isSeen(c){return acrossProfileSeen(c)||[c.fingerprint,c.legacy,c.minuteKey].some(k=>k&&(S.ignored.includes(k)||S.transactions.some(t=>t.sms===k||(t.smsKeys||[]).includes(k))))}
-function historical(c,a){return c.date<a.since||c.when<(a.sinceMs||dateOf(a.since).getTime())||c.explicitDate&&c.date===a.since}
+function smsReferenceKey(c){
+ return c.refKey&&c.amount&&c.account?"ref-"+hash(c.ref+"|"+c.type+"|"+c.amount)+"-"+hash(c.account):null;
+}
+function smsEntryKeys(c){return [c.fingerprint,smsReferenceKey(c),c.legacy,c.minuteKey,...(c.priorKeys||[])]}
+function isSeen(c){return acrossProfileSeen(c)||smsEntryKeys(c).some(k=>k&&(S.ignored.includes(k)||S.transactions.some(t=>t.sms===k||(t.smsKeys||[]).includes(k))))}
+function historical(c,a){return c.date<a.since}
 function eligibleFor(c,a){return !!a&&!c.invalidDate&&!historical(c,a)&&c.date<=day()}
 function similar(c,a){return S.transactions.some(t=>t.amount===c.amount&&t.date===c.date&&(t.account===a.id&&(t.type===c.type||t.type==="transfer"&&c.type==="expense")||t.to===a.id&&t.type==="transfer"&&c.type==="income"))}
 function transferMatch(c){
- if(!c.refKey||!c.account||baseCurrency()!=="INR"||foreign(acct(c.account)))return null;
+ if(!c.amount||!c.refKey||!c.account||baseCurrency()!=="INR"||foreign(acct(c.account)))return null;
  let a=acct(c.account);if(!eligibleFor(c,a))return null;
  let matches=candidates.filter(x=>x!==c&&x.refKey===c.refKey&&x.type!==c.type&&x.amount===c.amount&&x.account&&x.account!==c.account&&Math.abs(dateOf(x.date)-dateOf(c.date))<=86400000&&eligibleFor(x,acct(x.account))&&x.safe&&c.safe&&!isSeen(x));
  return matches.length===1?matches[0]:null
@@ -1412,26 +1723,42 @@ function importMessages(messages,allowAuto=false,includeHistory=false){
  }
  if(scanning)scanLinks=linked
  }
- let seen=new Set(candidates.map(x=>x.fingerprint)),newCount=0,auto=0,duplicates=0,skipped=0,old=0;let reasons={};
+ let seen=new Map(candidates.map(x=>[x.fingerprint,x])),newCount=0,auto=0,duplicates=0,skipped=0,old=0;let reasons={};
  for(let msg of messages){
   let result=smsAnalysis(msg.body,msg.sender,msg.date),c=result.c;
   if(scanning&&Number.isFinite(msg.date)&&msg.date<=Date.now())observeBank(latestBankAlerts,result,msg.body);
   if(!c){skipped++;reasons[result.reason]=(reasons[result.reason]||0)+1;continue}
   // Keep old minute fingerprints readable. Use delivery milliseconds, independent of provider row renumbering.
-  if(msg.id&&!c.refKey){
+  if(msg.id&&(!c.refKey||!c.amount)){
    c.minuteKey=c.fingerprint;
    c.fingerprint=c.minuteKey+"-"+hash(String(c.when));
   }
-  if(seen.has(c.fingerprint)||[c.fingerprint,c.legacy,c.minuteKey].some(k=>k&&linked.has(k))){duplicates++;continue}
-  seen.add(c.fingerprint);
+  const existing=seen.get(c.fingerprint);
+  if(existing){
+   if(existing.account&&existing.account===c.account&&c.refKey&&existing.refKey===c.refKey&&existing.body!==c.body){
+    // Keep the alert with the reported balance for review.
+    if(existing.reported===null&&c.reported!==null&&!existing.balanceConflict)Object.assign(existing,c);
+    else if(existing.reported!==null&&c.reported!==null&&existing.reported!==c.reported){
+     existing.reported=null;existing.balanceConflict=true;existing.safe=false;
+     existing.balances=[...existing.balances,...c.balances];
+    }
+    existing.pairedAlert=true;
+   }
+   duplicates++;continue;
+  }
+  if(smsEntryKeys(c).some(k=>k&&linked.has(k))){duplicates++;continue}
+  seen.set(c.fingerprint,c);
    if(otherProfileMatches(c)){if(!c.account){skipped++;reasons["Mapped to another profile"]=(reasons["Mapped to another profile"]||0)+1;continue}c.safe=false;}
-  if(c.account&&historical(c,acct(c.account))){old++;if(!includeHistory&&c.date<acct(c.account).since)continue;c.history=true}
+  if(c.account&&historical(c,acct(c.account))){old++;if(!includeHistory&&c.date<acct(c.account).since){skipped++;reasons["Before account opening"]=(reasons["Before account opening"]||0)+1;continue}c.history=true}
+  const reason=c.ambiguous?"Two or more accounts match":!c.amount?"Choose the transaction amount":!c.account?"No linked account found":c.cardPayment?"Check for a card repayment":null;
+  if(reason)reasons[reason]=(reasons[reason]||0)+1;
   // SMS sender IDs and account suffixes are unauthenticated hints. Always review.
   if(candidates.length<1000){candidates.push(c);newCount++}else{skipped++;reasons["Review queue full; review entries then rescan"]=(reasons["Review queue full; review entries then rescan"]||0)+1}
  }
  return {newCount,auto,duplicates,skipped,old,reasons}
 }
 function recordSMS(c,account,category,note,reconcile=false){
+ validation(!c.amounts||c.amounts.length<2||c.amounts.includes(c.amount),"Choose the payment amount shown in this SMS.");
  validation(!isSeen(c),"This message was already handled.");let a=acct(account);
  validation(baseCurrency()==="INR"&&!foreign(a),"The current SMS parser supports INR ledgers only.");validation(a&&!c.invalidDate&&c.date<=day()&&Number.isSafeInteger(c.amount)&&c.amount>0,"Check the account, amount and date.");
  let offset=0;
@@ -1440,13 +1767,13 @@ function recordSMS(c,account,category,note,reconcile=false){
   validation(Math.abs(a.opening+offset)<=1e14,"Opening balance out of range.");
   validation(reconcile===true,"Balance check requires confirmation.");
  }else validation(eligibleFor(c,a),"This alert may already be included in your opening balance, is ambiguous on the opening day, or is future-dated.");
- S.transactions.push({id:uid(),...(offset?{openingOffset:offset}:{}),type:c.type,amount:c.amount,account,to:null,date:c.date,category,note,created:Date.now(),sms:c.fingerprint,smsKeys:c.refKey?[c.legacy].filter(k=>k&&k!==c.fingerprint):[],smsRef:c.refKey});a.opening+=offset
+ S.transactions.push({id:uid(),...(offset?{openingOffset:offset}:{}),type:c.type,amount:c.amount,account,to:null,date:c.date,category,note,created:Date.now(),smsTime:c.eventAt||undefined,sms:c.fingerprint,smsKeys:c.refKey?[...new Set(c.priorKeys||[])].filter(k=>k&&k!==c.fingerprint):[],smsRef:c.refKey});a.opening+=offset
 }
 function recordTransfer(c,other){
  validation(transferMatch(c)===other&&!isSeen(c),"Transfer no longer matches.");
  let debit=c.type==="expense"?c:other,credit=c.type==="income"?c:other;
  validation(!similar(debit,acct(debit.account))&&!similar(credit,acct(credit.account)),"A possible matching entry already exists. Check the balances manually to avoid duplicates.");
- S.transactions.push({id:uid(),type:"transfer",amount:c.amount,account:debit.account,to:credit.account,date:debit.date,category:"Transfer",note:"Internal bank transfer",created:Date.now(),sms:debit.fingerprint,smsKeys:[...new Set([debit.legacy,credit.fingerprint,credit.legacy])].filter(k=>k&&k!==debit.fingerprint),smsRef:c.refKey});
+ S.transactions.push({id:uid(),type:"transfer",amount:c.amount,account:debit.account,to:credit.account,date:debit.date,category:"Transfer",note:"Internal bank transfer",created:Date.now(),smsTime:debit.eventAt===credit.eventAt?debit.eventAt||undefined:undefined,sms:debit.fingerprint,smsKeys:[...new Set([...(debit.priorKeys||[]),credit.fingerprint,...(credit.priorKeys||[])])].filter(k=>k&&k!==debit.fingerprint),smsRef:c.refKey});
  candidates=candidates.filter(x=>x!==c&&x!==other);save()
 }
 let scanning=false,lastScan=0,stats,smsLimit=25,historyMode=false,scanDays=30,livePending=false;
@@ -1471,7 +1798,7 @@ window.smsDone=n=>{scanLinks=null;if(discovery)return finishDiscovery(discovery.
   let box=document.getElementById("smsReviewNotice");
   if(!box){box=document.createElement("div");box.id="smsReviewNotice";box.className="smsReviewNotice";document.body.appendChild(box)}
   box.innerHTML='<span>Bank alert needs review</span><button class="primary">Review</button><button class="outline" aria-label="Dismiss">×</button>';
-  box.querySelectorAll("button")[0].onclick=()=>{box.remove();navigate("sms")};
+  box.querySelectorAll("button")[0].onclick=()=>{box.remove();openSmsQueue()};
   box.querySelectorAll("button")[1].onclick=()=>box.remove();
  }
  if(livePending){livePending=false;let profile=P.active;setTimeout(()=>{if(P.active===profile&&(S.settings.smsLive||S.settings.autoSync))scan(true)},1200)}};
@@ -1494,15 +1821,45 @@ function smsStats(){
  if(!d)return '<p class="note">No completed inbox scan yet.</p>';
  return '<div class="card"><strong>'+(d.error?"Scan error · "+esc(d.error):"Last scan · "+esc(new Date(d.time).toLocaleString("en-IN")))+'</strong><div class="stats" style="margin-top:10px">'+[["Inbox checked",d.read||0],["To review",d.review||0],["Added",d.added||0],["Duplicates",d.duplicates||0],["Before opening",d.old||0],["Skipped by parser",d.skipped||0]].map(([k,v])=>'<div><small>'+k+'</small><b style="display:block">'+esc(v)+'</b></div>').join("")+'</div>'+Object.entries(d.reasons||{}).map(([k,v])=>'<div class="setting"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>').join("")+'</div>'
 }
+function smsReportedSummary(c){
+ const extra=(c.figures||[]).map(x=>" · "+(S.settings.mask?"••••":esc(x))).join("");
+ if(extra)return extra+(c.reported!==null?" · Reported balance "+showMoney(c.reported):"");
+ if(c.reported!==null)return " · Reported balance "+showMoney(c.reported);
+ return c.balances?.length>1?" · "+c.balances.map(b=>esc(b.kind)+" "+showMoney(b.amount)).join(" · "):"";
+}
 function candidateCard(c){
- let a=acct(c.account),p=transferMatch(c),old=a&&historical(c,a);
- return '<div class="card"><div class="row"><div class="glyph '+c.type+'">'+I(c.type==="income"?"down":"up")+'</div><div class="meta"><strong>'+showMoney(c.amount)+' · '+(c.type==="income"?"Credit":"Debit")+'</strong><small>'+esc(c.bank||c.sender||"Unknown sender")+' · '+formatted(c.date)+'</small></div><span class="chip">'+(old?"Before opening":c.safe?"Exact match":a?"Review match":"Unmatched")+'</span></div><p class="note">'+esc(a?.name||((c.wallet?"Digital wallet":c.bank||"Account")+(c.last4?" ••"+c.last4:"")))+' · '+esc(c.category)+(c.reported!==null?' · Reported balance '+showMoney(c.reported):"")+'</p>'+(p?'<div class="lightBanner">'+I("transfer")+'<span>Matching debit and credit reference. Review as an internal transfer.</span></div>':'')+'<details><summary class="medium muted">View original SMS</summary><p class="note" style="overflow-wrap:anywhere">'+esc(c.body)+'</p></details><div class="rail">'+shortcut("Ignore","ignoreSMS:"+c.fingerprint)+shortcut(a?"Change account":"Map account",(a?"reviewSMS:":"mapSMS:")+c.fingerprint)+(p?shortcut("Combine transfer","pairSMS:"+c.fingerprint):"")+shortcut(old?"Check opening balance & approve":"Approve","reviewSMS:"+c.fingerprint)+shortcut("Edit transaction","reviewSMS:"+c.fingerprint)+(old?'<p class="note">This alert may already be in your opening balance. Verify it before reconciling.</p>':"")+'</div></div>'
+ const a=acct(c.account),p=transferMatch(c),old=a&&historical(c,a),credit=c.type==="income";
+ const status=old?"Before opening":c.safe?"Account matched":a?"Check account":"Unmatched";
+ const account=a?.name||((c.wallet?"Digital wallet":c.bank||"Account")+(c.last4?" ••"+c.last4:""));
+ const action=(label,cmd,primary=false)=>'<button type="button" class="'+(primary?"primary":"smsSecondary")+'" data-action="'+esc(cmd)+'">'+esc(label)+'</button>';
+ return '<article class="smsTicket '+(credit?"smsCredit":"smsDebit")+'">'+
+  '<div class="smsTicketTop"><div class="smsTicketIcon" aria-hidden="true">'+I(credit?"down":"up")+'</div><div class="smsTicketSource"><strong>'+esc(c.bank||c.sender||"Unknown sender")+'</strong><small>'+formatted(c.date)+' · '+(credit?"Credit":"Debit")+'</small></div><span class="smsStatus">'+esc(status)+'</span></div>'+
+  '<div class="smsTicketAmount">'+(c.amount?showMoney(c.amount):"Choose amount")+'</div>'+
+  '<div class="smsTicketMeta"><span>'+I("wallet")+' '+esc(account)+'</span><span>'+esc(c.category)+'</span></div>'+
+  (c.reported!=null?'<div class="smsBalanceLine"><span>Balance in SMS</span><strong>'+showMoney(c.reported)+'</strong></div>':"")+
+  (p?'<div class="lightBanner">'+I("transfer")+'<span>Matching debit and credit reference. Review as an internal transfer.</span></div>':"")+
+  '<details class="smsEvidence"><summary>View original SMS</summary><p class="note">'+smsProof(c)+'</p></details>'+
+  '<div class="smsTicketActions">'+action(old?"Check opening & approve":c.reported!=null?"Review & compare":"Review transaction","reviewSMS:"+c.fingerprint,true)+
+   '<details class="smsMore"><summary>More actions</summary><div>'+
+    (p?action("Combine transfer","pairSMS:"+c.fingerprint):"")+
+    action("Approve","approveSMS:"+c.fingerprint)+action(a?"Change account":"Map account",(a?"reviewSMS:":"mapSMS:")+c.fingerprint)+action("Ignore","ignoreSMS:"+c.fingerprint)+'</div></details></div>'+
+  (old?'<p class="note">Check whether your starting balance includes this entry.</p>':"")+'</article>'
 }
 function smsPage(){
  let granted=NATIVE&&Android.smsGranted(),live=liveEnabled();
  return (baseCurrency()!=="INR"?'<p class="note">Bank SMS recognition currently supports INR ledgers only. Add other transactions manually.</p>':"")+'<div class="sectionHead"><h1>Smart SMS</h1>'+iconBtn("left","nav:home","Back to home")+'</div><div class="hero"><div class="eyebrow">Bank message inbox</div><div class="bigmoney">'+candidates.length+'</div><div class="heroGrid"><div><span>Read permission</span><strong>'+(granted?"Allowed":NATIVE?"Not granted":"Preview")+'</strong></div><div><span>Live reception</span><strong>'+(live&&S.settings.smsLive?"On":"Off")+'</strong></div></div></div><div class="scanActions">'+(NATIVE?'<button class="primary" data-action="scan" '+(scanning?"disabled":"")+'>'+(granted?"Scan inbox":"Grant SMS access")+'</button>':'')+(NATIVE?shortcut("Historical scan","historySMS"):"")+'</div><p id="smsProgress" class="note">'+(scanning?"Reading inbox…":"Only locally stored SMS can be scanned. RCS and app notifications are excluded.")+'</p>'+
  section("Import settings",'<div class="card"><div class="setting"><div class="meta"><strong>Live SMS reception</strong><small>When open, scan after a new SMS. When closed, mark inbox for scan on next launch.</small></div><button class="outline" data-action="liveSMS" '+(!NATIVE?"disabled":"")+'>'+(live&&S.settings.smsLive?"Turn off":"Enable")+'</button></div><div class="setting"><div class="meta"><strong>Scan when Bachat opens</strong><small>Check since your opening balances.</small></div><input aria-label="Scan on open" type="checkbox" data-setting="autoSync" '+(S.settings.autoSync?"checked":"")+' '+(!NATIVE?'disabled':'')+'></div><div class="setting"><div class="meta"><strong>Transaction approval required</strong><small>Sender IDs and account digits can be spoofed. Review each SMS before adding it to the ledger.</small></div></div></div><p class="note">Permissions may be blocked by Android or your APK installer. Review alerts against your bank statement. Reported balances never automatically replace your ledger.</p>')+section("Scan details",smsStats()+'<details><summary>Scan history</summary>'+(planning().audit.length?planning().audit.slice().reverse().map(a=>'<p class="note">'+esc(new Date(a.at).toLocaleString(localeName()))+' · '+esc(a.summary)+'</p>').join(""):'<p class="note">No completed scans yet.</p>')+'</details>')+
- section("Discovered accounts",discoverAccounts())+section("Review queue ("+candidates.length+")",candidates.length?candidates.slice().sort((a,b)=>b.when-a.when).slice(0,smsLimit).map(candidateCard).join("")+(candidates.length>smsLimit?btn("Show more messages","moreSMS","full"):""):'<div class="card">'+empty("No alerts to review","Scan your inbox to find bank messages.","sms")+'</div>')
+ section("Discovered accounts",discoverAccounts())+'<div id="smsReviewQueue" tabindex="-1" class="smsReviewQueue">'+section("Review queue ("+candidates.length+")",(candidates.length?'<div class="smsQueueIntro">'+I("sms")+'<span>Check these alerts and add the transactions you recognise.</span></div>':"")+(candidates.length?candidates.slice().sort((a,b)=>b.when-a.when).slice(0,smsLimit).map(candidateCard).join("")+(candidates.length>smsLimit?btn("Show more messages","moreSMS","full"):""):'<div class="card">'+empty("No alerts to review","Scan your inbox to find bank messages.","sms")+'</div>'))+'</div>'
+}
+function openSmsQueue(){
+ if(document.getElementById("modal").innerHTML){toast("Finish the open form first.");return}
+ navigate("sms");
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const queue=document.getElementById("smsReviewQueue");
+  if(page!=="sms"||!queue)return;
+  queue.focus({preventScroll:true});
+  queue.scrollIntoView({block:"start",behavior:motionOK()?"smooth":"instant"});
+ }));
 }
 function alertName(c){return (bankName(c.sender,"")||normSender(c.sender)||"Bank")+" ••"+c.last4}
 function discoverAccounts(){
@@ -1527,13 +1884,19 @@ function mapSMS(id,signal=null){
  let c=signal||candidates.find(x=>x.fingerprint===id);if(!c)return;
  let latest=latestBankAlerts.get(alertName(c));
  let hint=!c.wallet&&latest&&latest.when>=c.when&&latest.reported!==null&&!S.settings.mask?latest:null;
- sheet("Match SMS account",'<p class="note">Check the sender and masked account details. Only link accounts you own. No passwords are needed.</p>'+select("Account","account",[...S.accounts.filter(a=>a.type!=="cash"&&!a.archived).map(a=>[a.id,a.name]),["new","Create a new account"]],c.account)+field("New account name","name","text",c.wallet?"Digital Rupee":latest?.name||c.bank||"Bank")+
+ sheet("Match SMS account",'<p class="note">Check the sender and masked account details. Only link accounts you own. No passwords are needed.</p>'+select("Account","account",[["","Choose an account"],...S.accounts.filter(a=>a.type!=="cash"&&!a.archived).map(a=>[a.id,a.name]),["new","Create a new account"]],c.account)+field("New account name","name","text",c.wallet?"Digital Rupee":latest?.name||c.bank||"Bank")+
  field("Current balance for new account (₹)","opening","number",hint?.balance||"",'step="0.01"')+(hint?balanceHint(hint)+'<p class="note">Check this balance before creating an account.</p>':"")+tick("Confirm masked digits and sender mapping","confirm",false),f=>{
   validation(f.has("confirm"),"Confirm the mapping.");let a=acct(f.get("account"));if(!a){validation(f.get("account")==="new","Select an existing account or create a new one.");let raw=String(f.get("name")).trim();validation(raw,"Enter an account name.");a={id:uid(),name:raw,type:c.wallet?"wallet":"bank",opening:paise(f.get("opening")),since:day(),sinceMs:Date.now()};S.accounts.push(a)}
   if(c.last4.length===4){validation(!a.last4||a.last4===c.last4,"Existing account has different masked digits. Choose the correct account.");a.last4=c.last4;}
-  if(/^[A-Z0-9-]{3,30}$/.test(normSender(c.sender)))a.sender=normSender(c.sender);
+  if(c.last4.length===4)rememberSender(a,c.sender,c.last4);
+  else if(!a.sender&&/^[A-Z0-9-]{3,30}$/.test(normSender(c.sender)))a.sender=normSender(c.sender);
   // Mapping explicitly confirmed, recompute matching without importing old balances.
-  candidates=candidates.map(x=>{let updated=parseSMS(x.body,x.sender,x.when);return updated?{...updated,fingerprint:x.fingerprint,minuteKey:x.minuteKey,history:x.history}:x});save();toast("Account linked. Historical alerts remain protected.");
+  candidates=candidates.map(x=>{
+   const updated=parseSMS(x.body,x.sender,x.when);
+   if(!updated)return x;
+   if(otherProfileMatches(updated))updated.safe=false;
+   return {...updated,fingerprint:x.fingerprint,minuteKey:x.minuteKey,history:x.history};
+  });save();toast("Account linked. Historical alerts remain protected.");
  },"Save mapping")
 }
 function pairSMS(id){let c=candidates.find(x=>x.fingerprint===id),p=c&&transferMatch(c);if(!p){toast("No exact current pair.");return}let d=c.type==="expense"?c:p,i=c.type==="income"?c:p;
@@ -1559,7 +1922,7 @@ function showTest(){if(!lastTest)return;let c=lastTest.c;
  sheet("Parser result",c?'<div class="card"><h2>'+showMoney(c.amount)+'</h2><p>'+esc(c.type==="income"?"Credit":"Debit")+' · '+esc(c.bank||c.sender||"Unknown bank")+'</p><p>Account suffix: '+esc(c.last4||"Not found")+'</p><p>Transaction date: '+formatted(c.date)+'</p><p>Reported balance: '+(c.reported===null?"Not found":showMoney(c.reported))+'</p><p>Category: '+esc(c.category)+'</p><p>Reference: '+(c.refKey?"Detected":"Not found")+'</p><p>Match: '+esc(acct(c.account)?.name||"Unmatched")+'</p></div><p class="note">Add to review only. No balance changes until approved.</p>':'<p>'+esc(lastTest.reason)+'</p>',()=>{if(c&&!isSeen(c)&&!candidates.some(x=>x.fingerprint===c.fingerprint)){candidates.push(c);toast("Added to review queue.")}lastTest=null},c?"Queue for review":"Close")
 }
 function smsMatches(c,account=c.account){
- if(!account||!acct(account))return [];
+ if(!account||!acct(account)||!c.amount)return [];
  return S.transactions.filter(t=>!t.sms&&!t.smsKeys?.length&&!t.financeLink&&!t.openingOffset&&
   t.account===account&&t.type===c.type&&t.amount===c.amount&&Math.abs(daysBetween(t.date,c.date))<=1)
 }
@@ -1568,32 +1931,178 @@ async function linkSMS(id,txid){
  validation(c&&t&&smsMatches(c).includes(t)&&!isSeen(c),"This match is no longer available.");
  if(!await themedConfirm("Link this alert to the existing transaction? The balance will stay unchanged."))return;
  validation(candidates.includes(c)&&smsMatches(c).includes(t)&&!isSeen(c),"This match changed. Review again.");
- t.sms=c.fingerprint;t.smsKeys=[c.legacy].filter(k=>k&&k!==c.fingerprint);t.smsRef=c.refKey;
+ updateEntry(t,{sms:c.fingerprint});t.smsTime=c.eventAt||undefined;t.smsKeys=[...new Set(c.priorKeys||[])].filter(k=>k&&k!==c.fingerprint);t.smsRef=c.refKey;
  candidates=candidates.filter(x=>x!==c);save();closeSheet();render();toast("SMS linked to existing transaction.")
+}
+function smsSnapshot(c,a){
+ let before=a.opening,uncertain=false,later=0;
+ for(const t of S.transactions){
+  if(t.account!==a.id&&t.to!==a.id)continue;
+  if(t.date>c.date){later++;continue}
+  if(t.date===c.date){
+   if(!c.eventAt||!Number.isSafeInteger(t.smsTime)||day(new Date(t.smsTime))!==t.date||Math.floor(t.smsTime/60000)===Math.floor(c.eventAt/60000))uncertain=true;
+   else if(t.smsTime>c.eventAt){later++;continue}
+  }
+  before+=t.to===a.id||t.type==="income"?t.amount:-t.amount;
+ }
+ const after=before+(c.type==="income"?c.amount:-c.amount);
+ return {before,after,later,uncertain,difference:c.reported-after};
+}
+function canApplySmsBalance(c,a){
+ if(!a||a.type!=="bank"||foreign(a)||c.account!==a.id||!c.safe||
+    !Number.isSafeInteger(c.reported)||c.date!==day()||day(new Date(c.when))!==day()||historical(c,a))return false;
+ const observed=latestBankAlerts.get(alertName(c));
+ if(observed&&(observed.when>c.when||observed.when===c.when&&observed.reported!==c.reported))return false;
+ const snapshot=smsSnapshot(c,a);
+ return !snapshot.later&&!snapshot.uncertain&&!candidates.some(x=>(x.fingerprint!==c.fingerprint||x.when!==c.when)&&x.account===a.id&&
+  (x.when>=c.when||(x.eventAt&&c.eventAt&&x.eventAt>=c.eventAt)));
+}
+function recordReviewedSMS(c,a,category,note,applyBalance=false){
+ const calculated=balance(a)+(c.type==="income"?c.amount:-c.amount);
+ if(applyBalance){
+  validation(canApplySmsBalance(c,a),"This balance may be outdated or belongs to a different account. Choose transaction only.");
+  validation(data8().checks.length<200&&Math.abs(c.reported)<=1e14&&Number.isSafeInteger(calculated)&&Math.abs(c.reported-calculated)<=1e14,"This balance adjustment is out of range or the balance check history is full.");
+ }
+ recordSMS(c,a.id,category,note,true);
+ if(applyBalance)recordCheck8(a.id,c.reported,true,false);
+}
+function pendingBalanceHint(c,a,difference){
+ if(!difference||historical(c,a))return "";
+ const kind=difference>0?"income":"expense",amount=Math.abs(difference);
+ const matches=candidates.filter(x=>x.fingerprint!==c.fingerprint&&x.account===a.id&&eligibleFor(x,a)&&
+  (x.date<c.date||x.date===c.date&&(x.eventAt&&c.eventAt?x.eventAt<c.eventAt:x.when<c.when))&&
+  x.type===kind&&x.amount===amount&&(!c.refKey||x.refKey!==c.refKey)&&!isSeen(x)&&!similar(x,a));
+ if(!matches.length)return "";
+ return '<p class="note">An earlier SMS may explain the difference. Check it before adjusting your balance.</p>'+
+  matches.slice(0,3).map(x=>shortcut("Review "+(kind==="expense"?"debit":"credit")+" · "+showMoney(amount)+" · "+formatted(x.date),"reviewSMS:"+x.fingerprint)).join("");
+}
+function balanceComparison(c,a){
+ if(!c.amount||!a||a.id!==c.account||foreign(a)||historical(c,a)||c.reported==null)return "";
+ const snapshot=smsSnapshot(c,a);
+ const time=c.eventAt?new Date(c.eventAt).toLocaleTimeString(localeName(),{hour:"2-digit",minute:"2-digit"}):"Time unavailable";
+ const order=snapshot.uncertain?"Same-day entries have missing or tied times. This estimate includes entries whose order is unknown.":"";
+ return '<div class="card"><strong>Balance comparison</strong><p>'+formatted(c.date)+" · "+esc(time)+'</p>'+
+  '<p>Before this entry '+showMoney(snapshot.before)+'</p><p>After recording '+showMoney(c.amount)+' · '+showMoney(snapshot.after)+'</p>'+
+  '<p>Balance in SMS '+showMoney(c.reported)+'</p><p>'+(snapshot.difference?"Difference "+showMoney(snapshot.difference):"Balances match")+'</p>'+
+  (snapshot.later?'<p class="note">Later entries excluded · '+snapshot.later+'</p>':"")+
+  (order?'<p class="note">'+order+'</p>':pendingBalanceHint(c,a,snapshot.difference))+'</div>';
+}
+function finishSmsApproval(c,edited,target,category,note,applyBalance=false,remember=false){
+ validation(candidates.includes(c)&&acct(target.id)===target,"This alert or account changed. Review it again.");
+ const scoped={...edited,account:target.id};
+ const key=smsReferenceKey(scoped);
+ validation(!key||!isSeen(scoped),"This reference is already recorded for this account.");
+ recordReviewedSMS(edited,target,category,note,applyBalance);
+ if(key&&key!==c.fingerprint)S.transactions.at(-1).smsKeys.push(key);
+ if(remember)rememberSender(target,c.sender,c.last4);
+ if(c.merchantKey){
+  const rules=S.settings.smsCategories||{},key=c.type+"-"+target.id+"-"+c.merchantKey;
+  if(Object.keys(rules).length<500||rules[key])rules[key]=category;
+  S.settings.smsCategories=rules;
+ }
+ candidates=candidates.filter(x=>x!==c);
+ if(remember||c.merchantKey){
+  for(const next of candidates){
+   if(remember&&next.last4===c.last4&&senderMatches(c.sender,next.sender)){
+    const mapped=parseSMS(next.body,next.sender,next.when);
+    if(mapped){next.account=mapped.account;next.ambiguous=mapped.ambiguous;next.safe=false}
+   }
+   if(c.merchantKey&&next.account===target.id&&next.type===c.type&&next.merchantKey===c.merchantKey)next.category=category;
+  }
+ }
+ save();
+ toast(applyBalance?"Transaction and balance check saved.":"Bank transaction added.");feedback("sms",c.fingerprint);
+}
+function approveSMS(id){
+ const c=candidates.find(x=>x.fingerprint===id);
+ if(!c)return;
+ const a=acct(c.account);
+ if(!a||!c.safe||!eligibleFor(c,a)||similar(c,a)||smsMatches(c).length||transferMatch(c)){
+  reviewSMS(id);return;
+ }
+ if(c.reported===null){
+  if(c.balances?.length>1){reviewSMS(id);return}
+  finishSmsApproval(c,c,a,c.category,c.merchant||"Bank SMS");
+  render();return;
+ }
+ const canAdjust=canApplySmsBalance(c,a);
+ const {after,difference}=smsSnapshot(c,a);
+ sheet("Approve bank transaction",
+  '<p class="note">'+esc(a.name)+' · '+(c.type==="income"?"Credit ":"Debit ")+showMoney(c.amount)+'</p>'+
+  '<details><summary>View original SMS</summary><p class="note">'+smsProof(c)+'</p></details>'+balanceComparison(c,a)+
+  (canAdjust&&difference?tick("Also apply the SMS balance as a separate adjustment","adjustBalance",false):
+   difference?'<p class="note">This alert cannot update today’s balance. You can still approve the transaction.</p>':""),
+  f=>{
+   const adjust=f.has("adjustBalance");
+   if(adjust)validation(balance(a)+(c.type==="income"?c.amount:-c.amount)===after,"The balance changed. Open this approval again to see the new difference.");
+   validation(!similar(c,a)&&!transferMatch(c),"A possible duplicate or transfer appeared. Review the alert again.");
+   finishSmsApproval(c,c,a,c.category,c.merchant||"Bank SMS",adjust);
+  },"Approve transaction");
+}
+function chooseSmsAmount(c){
+ sheet("Which amount moved?",'<p class="note">'+smsProof(c)+'</p>'+
+  select("Transaction amount","choice",[["","Choose an amount"],...c.amounts.map((n,i)=>[String(n),c.amountWords[i]])]),f=>{
+   const amount=Number(f.get("choice"));
+   validation(candidates.includes(c)&&c.amounts.includes(amount),"Select a transaction amount.");
+   c.amount=amount;
+   reviewSMS(c.fingerprint);
+  },"Review transaction");
 }
 function reviewSMS(id,separate=false){
  let c=candidates.find(x=>x.fingerprint===id);if(!c)return;
+ if(!c.amount){chooseSmsAmount(c);return}
  let a=acct(c.account),likely=a&&similar(c,a),pair=transferMatch(c),matches=smsMatches(c);
  if(matches.length&&!separate){
   sheet("Match existing transaction",'<p class="note">Link an existing entry to this alert without changing the balance. Verify the date and description.</p>'+select("Existing entry","match",matches.map(t=>[t.id,formatted(t.date)+" · "+money(t.amount)+" · "+t.note]),matches[0].id)+
    '<p class="note">To create a separate entry, use the review form instead.</p>'+shortcut("Review as a separate entry","separateSMS:"+id),
    async f=>linkSMS(id,String(f.get("match"))),"Link existing entry");return
  }
- let comparison=a&&historical(c,a)?'<p class="note">Before opening or on the opening day. Confirm only if the starting balance includes this entry. Balance check offsets the opening amount and leaves today’s balance unchanged.</p>':a&&c.reported!==null?'<div class="card"><strong>Balance comparison</strong><p>Current ledger '+showMoney(balance(a))+'</p><p>After this entry '+showMoney(balance(a)+(c.type==="income"?c.amount:-c.amount))+'</p><p>SMS reported '+showMoney(c.reported)+'</p><p>Difference '+showMoney(c.reported-(balance(a)+(c.type==="income"?c.amount:-c.amount)))+'</p><p class="note">Compare only if this alert is the latest and all later activity is recorded. Never replaces balances automatically.</p></div>':'';
- sheet("Review bank transaction",'<div class="card"><h2>'+showMoney(c.amount)+' · '+c.type+'</h2><small>'+formatted(c.date)+' · '+esc(c.bank||c.sender)+'</small><p class="note">'+esc(c.body)+'</p></div>'+field("Amount (₹)","amount","number",c.amount/100,'required min="0.01" step="0.01"')+accountsSelect("Account","account",c.account)+select("Category","category",cats(c.type),c.category)+field("Description","note","text",c.merchant||"Bank SMS",'maxlength="150"')+comparison+(likely||pair?'<div class="lightBanner">Possible duplicate or matching transfer. Confirm carefully.</div>':'')+tick("I verified the account and this transaction is not already recorded","confirm",false),async f=>{validation(f.has("confirm"),"Confirm the entry.");validation(!!c.account||!!f.get("account"),"Choose an account first.");let edited={...c,amount:paise(f.get("amount"))},target=acct(f.get("account"));
+ let comparison=a&&historical(c,a)?'<p class="note">Before the opening date. Confirm only if the starting balance includes this entry. Balance check offsets the opening amount and leaves today’s balance unchanged.</p>':a&&c.reported!==null?balanceComparison(c,a)+'<p class="note">Preview uses the detected amount and account.</p>':
+  c.balances?.length>1?'<p class="note">The SMS reports different balance figures'+smsReportedSummary(c)+'. Verify the balance with your bank.</p>':"";
+ sheet("Review bank transaction",'<div class="card"><h2>'+showMoney(c.amount)+' · '+c.type+'</h2><small>'+formatted(c.date)+' · '+esc(c.bank||c.sender)+'</small><p class="note">'+smsProof(c)+'</p></div>'+field("Amount (₹)","amount","number",c.amount/100,'required min="0.01" step="0.01"')+select("Account","account",[["","Choose an account"],...S.accounts.filter(x=>!x.archived).map(x=>[x.id,x.name])],c.account)+select("Category","category",cats(c.type),c.category)+field("Description","note","text",c.merchant||"Bank SMS",'maxlength="150"')+(c.ambiguous?'<p class="note">Multiple accounts match. Confirm which one this alert belongs to.</p>':"")+(c.cardPayment?'<p class="note">Card repayment detected. If both accounts are yours, record a transfer in Accounts to avoid counting it as spending.</p>':"")+'<div id="smsComparison">'+comparison+'</div>'+(c.reported!==null?select("How to record","smsBalanceMode",[["transaction","Transaction only"],...(Number.isSafeInteger(c.reported)?[["both","Transaction and reported balance"]]:[])],"transaction")+(!canApplySmsBalance(c,a)?'<p class="note">Use Balance check for older alerts or balances that cannot be safely matched to this account.</p>':""):"")+(likely||pair?'<div class="lightBanner">Possible duplicate or matching transfer. Confirm carefully.</div>':'')+(c.last4?.length===4&&!c.ambiguous&&(!a||!mappedSender(a,c.sender))?tick("Remember this sender and account ending on this profile","rememberSender",false):"")+tick("I verified the account and this transaction is not already recorded","confirm",false),async f=>{validation(f.has("confirm"),"Confirm the entry.");validation(!!c.account||!!f.get("account"),"Choose an account first.");let edited={...c,amount:paise(f.get("amount"))},target=acct(f.get("account"));
  validation(target&&!transferMatch(c),"Combine the matching transfer or resolve its counterpart first.");
  if(similar(edited,target))validation(await themedConfirm("Similar entry found. Have you verified this is a separate transaction?"),"Check Activity first.");
  if(historical(edited,target)){
   let offset=edited.type==="income"?-edited.amount:edited.amount;
   validation(await themedConfirm("Already included in "+target.name+"? Adjust opening from "+money(target.opening)+" to "+money(target.opening+offset)+" and record this entry. Current balance stays unchanged."),"Balance check cancelled.");
  }
- recordSMS(edited,target.id,String(f.get("category")),String(f.get("note")).trim(),true);if(c.merchantKey){let rules=S.settings.smsCategories||{};if(Object.keys(rules).length<500||rules[c.type+"-"+c.merchantKey])rules[c.type+"-"+c.merchantKey]=String(f.get("category"));S.settings.smsCategories=rules;}candidates=candidates.filter(x=>x.fingerprint!==id);save();toast("Bank transaction added.")},"Add to ledger")
+ let applyBalance=f.get("smsBalanceMode")==="both";
+ if(applyBalance){
+  validation(canApplySmsBalance(edited,target),"This balance may be outdated or belongs to a different account. Choose transaction only.");
+  const delta=edited.reported-(balance(target)+(edited.type==="income"?edited.amount:-edited.amount));
+  validation(await themedConfirm("Record "+money(edited.amount)+" and set "+target.name+" to "+money(edited.reported)+"? The separate balance adjustment is "+money(delta)+"."),"Balance adjustment cancelled.");
+ }
+ if(f.has("rememberSender")){
+  validation(target.type!=="cash"&&!foreign(target)&&!otherProfileMatches(c),"Check the selected account and profile.");
+  validation(/^[A-Z0-9-]{3,30}$/.test(normSender(c.sender))&&(!target.last4||target.last4===c.last4),"Verify the account ending and sender.");
+ }
+ finishSmsApproval(c,edited,target,String(f.get("category")),String(f.get("note")).trim(),applyBalance,f.has("rememberSender"))},"Add to ledger")
+ const form=document.getElementById("modalForm");
+ if(!form?.elements?.amount)return;
+ function refreshComparison(){
+  const target=acct(form.elements.account.value);
+  let amount=0;
+  try{amount=paise(form.elements.amount.value)}catch(e){}
+  const panel=document.getElementById("smsComparison");
+  if(c.reported!=null)panel.innerHTML=target&&historical(c,target)?'<p class="note">Check your starting balance before recording this earlier alert.</p>':balanceComparison({...c,amount},target);
+  const mode=form.elements.smsBalanceMode;
+  if(mode&&mode.options.length>1){
+   mode.options[1].disabled=!canApplySmsBalance({...c,amount},target);
+   if(mode.options[1].disabled)mode.value="transaction";
+  }
+ }
+ refreshComparison();
+ form.elements.amount.addEventListener("input",refreshComparison);
+ form.elements.account.addEventListener("change",refreshComparison);
 }
 function historySMS(){sheet("Historical scan",field("Look back (days)","days","number",scanDays,'required min="1" max="3650" step="1" inputmode="numeric"')+'<p class="note">Old alerts are for discovery and review. Check whether earlier alerts are already included in your starting balance. No automatic entry during historical scans.</p>',f=>{let n=Number(f.get("days"));validation(Number.isInteger(n)&&n>=1&&n<=3650,"Enter 1 to 3650 days.");scanDays=n;setTimeout(()=>scan(false,true),0)},"Scan history")}
 function fileExport(filename,content,type){if(NATIVE){Android.exportFile(filename,content,type);return}let url=URL.createObjectURL(new Blob([content],{type})),a=document.createElement("a");a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Export requested.")}
 function csvCell(s){s=String(s??"");if(/^[=+\-@\t\r]/.test(s)&&!/^[-+]?\d+(?:\.\d+)?$/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
 function exportCSV(entries=S.transactions){let rows=[["Date","Type","Account","Destination","Category","Amount "+baseCurrency(),"Description","Tags","Starred","Source"],...entries.map(t=>[t.date,t.type,acct(t.account)?.name,acct(t.to)?.name,t.category,(t.amount/100).toFixed(2),t.note,t.tags,t.star?"Yes":"No",t.sms?"SMS":"Manual"])];fileExport("Bachat_Transactions_"+day()+".csv",rows.map(row=>row.map(csvCell).join(",")).join("\r\n"),"text/csv")}
-async function restore(raw){if(S.settings.demo||scanning){toast("Exit the sample session or finish scanning first.");return}try{let x=JSON.parse(raw);if(x.format==="bachat-encrypted-1"){unlockBackup(raw);return}if(x.format==="bachat-profiles-1"){let restored=validateProfiles(x);if(!await themedConfirm(tr("Replace ALL profiles with this backup? This cannot be undone.")))return;P=restored;S=activeProfile().ledger}else{let candidate=validate(x);if(!await themedConfirm(tr("Replace only the selected profile with this backup? This cannot be undone.")))return;S=candidate;activeProfile().ledger=S}storageBlocked=false;stopSnapshots(true);resetSession();commitRegistry();if(NATIVE)Android.lockLanguage(P.language);page="home";render();toast("Backup restored.")}catch(e){toast("Invalid backup: "+e.message)}}
+async function restore(raw){if(S.settings.demo||scanning){toast("Exit the sample session or finish scanning first.");return}try{let x=JSON.parse(raw);if(x.format==="bachat-encrypted-1"){unlockBackup(raw);return}if(x.format==="bachat-profiles-1"){let restored=validateProfiles(x);if(!await themedConfirm(tr("Replace ALL profiles with this backup? This cannot be undone.")))return;P=restored;S=activeProfile().ledger}else{let candidate=validate(x);if(!await themedConfirm(tr("Replace only the selected profile with this backup? This cannot be undone.")))return;S=candidate;activeProfile().ledger=S}if(storageBlocked&&nativeLedger){
+  validation(typeof Android.recoverFromBackup==="function"&&Android.recoverFromBackup(JSON.stringify(P)),"Could not restore saved data. Original storage was retained.");
+ }
+ storageBlocked=false;stopSnapshots(true);resetSession();commitRegistry();if(NATIVE)Android.lockLanguage(P.language);page="home";render();toast("Backup restored.")}catch(e){toast("Invalid backup: "+e.message)}}
 function chooseRestore(){if(NATIVE){Android.restoreFile();return}let input=document.createElement("input");input.type="file";input.accept=".json,application/json";input.onchange=async()=>{let f=input.files[0];if(f)try{restore(await f.text())}catch(e){toast("File could not be opened.")}};input.click()}
 function clearData(){removeProfile()}
 document.addEventListener("keydown",e=>{
@@ -1609,7 +2118,8 @@ window.visualViewport?.addEventListener("resize",()=>{
  let el=document.activeElement;
  if(el?.matches("input,textarea,select"))requestAnimationFrame(()=>el.scrollIntoView({block:"nearest"}))
 });
-function navigate(p){page=p;closeSheet();render();window.scrollTo(0,0)}
+let accountsParent="home";
+function navigate(p){if(p!=="home")heroAccount="";if(p==="accounts"&&page!==p)accountsParent=page==="more"?"more":"home";page=p;closeSheet();render();window.scrollTo(0,0)}
 async function handle(action){let [cmd,arg,arg2]=action.split(":");
  if(page==="ledger"&&["filteredCSV","bulkEdit"].includes(cmd)){
   const q=document.getElementById("txSearch");
@@ -1625,7 +2135,7 @@ async function handle(action){let [cmd,arg,arg2]=action.split(":");
   break
  }
  case "daySpend":resetFilters();filterType="expense";filters={start:arg,end:arg};navigate("ledger");break;
- case "pref8":validation(["compact","large","still","autoMask","noDue","noRecent","haptics","noPlanning","noChart","noInsights","noCards","noPlannerShortcut","shareWidget"].includes(arg),"Unknown preference");S.settings[arg]=!S.settings[arg];save();render();break;
+ case "pref8":validation(["compact","large","still","autoMask","noDue","noRecent","haptics","noPlanning","noChart","noInsights","noCards","noPlannerShortcut","shareWidget","quietWidget"].includes(arg),"Unknown preference");S.settings[arg]=!S.settings[arg];save();render();break;
  case "nickname8":sheet("Display name",field("Name","nick","text",S.settings.nick||"",'maxlength="25"'),f=>{S.settings.nick=String(f.get("nick")).trim();save()});break;
  case "dash8":{let a=dashOrder(),i=a.indexOf(arg),j=i+Number(arg2);if(i>=0&&j>=0&&j<a.length){[a[i],a[j]]=[a[j],a[i]];S.settings.dashboardOrder=a;save();render()}break}
  case "preset8":{let minimal=arg==="Minimal";Object.assign(S.settings,{noDue:false,noRecent:false,noPlanning:minimal,noChart:minimal,noInsights:arg!=="Detailed",noCards:minimal,noPlannerShortcut:arg!=="Detailed",dashboardOrder:arg==="Detailed"?["insights","planning","weekly","accounts","due","recent","planner"]:dashIds()});save();render();break}
@@ -1656,6 +2166,8 @@ async function handle(action){let [cmd,arg,arg2]=action.split(":");
  case "calcHistory":{let h=calcState.history[Number(arg)];if(h){calcState.expression=h.result;calcState.result=h.result;calcState.error="";calcRedraw()}break}
  case "calcHistoryClear":calcState.history=[];calcRedraw();break;
  case "calcLast":{let h=calcState.history.at(-1);if(h){calcState.expression=h.result;calcState.result=h.result;calcState.error="";calcRedraw()}else toast("No recent calculation.");break}
+ case "design":designEditor(arg);break;
+ case "cycleAccount":cycleAccount(arg==="prev"?-1:1);break;
  case "chooseAccent":setAccent(arg);break;
  case "chooseMode":validation(["light","dark","amoled","system"].includes(arg),"Invalid appearance");S.settings.theme=arg;save();render();break;
  case "dueIn":{let f=modal()?.elements;validation(f?.date,"Open a planner record first.");f.date.value=addDays(day(),Number(arg));break}
@@ -1742,21 +2254,39 @@ async function handle(action){let [cmd,arg,arg2]=action.split(":");
  case "newPay":formPay();break;
  case "editPay":formPay(S.autopays.find(p=>p.id===arg));break;
  case "pay":markPaid(arg,arg2);break;
- case "unpay":{let p=S.autopays.find(x=>x.id===arg);if(p&&await themedConfirm("Mark this payment unpaid? Its existing expense will remain; remove it separately if it was incorrect.")){p.paid=p.paid.filter(x=>x!==arg2);for(let t of S.transactions)if(t.payment===arg+"|"+arg2)delete t.payment;save();render()}break}
+ case "unpay":{let p=S.autopays.find(x=>x.id===arg);if(p&&await themedConfirm("Mark this payment unpaid? Its existing expense will remain; remove it separately if it was incorrect.")){p.paid=p.paid.filter(x=>x!==arg2);for(let t of S.transactions)if(t.payment===arg+"|"+arg2)updateEntry(t,{payment:undefined});save();render()}break}
  case "newBudget":formBudget();break;
  case "editBudget":formBudget(S.budgets.find(b=>b.id===arg));break;
  case "newGoal":formGoal();break;
  case "editGoal":formGoal(S.goals.find(g=>g.id===arg));break;
- case "goalAdd":{let g=S.goals.find(g=>g.id===arg);sheet("Update savings",field("Total amount saved (₹)","saved","number",g.saved/100,'required min="0" step="0.01"'),f=>{let p=paise(f.get("saved"));validation(p>=0,"Amount cannot be negative.");g.saved=p;save()},"Update goal");break}
+ case "goalAdd":{let g=S.goals.find(g=>g.id===arg);sheet("Update savings",field("Total amount saved (₹)","saved","number",g.saved/100,'required min="0" step="0.01"'),f=>{let p=paise(f.get("saved"));validation(p>=0,"Amount cannot be negative.");markGoal(g,p);save()},"Update goal");break}
+
  case "scan":scan();break;case "liveSMS":liveToggle();break;case "sampleSMS":sampleSMS(arg);break;case "historySMS":historySMS();break;case "mapSMS":mapSMS(arg);break;
  case "mapBalance":{let a=latestBankAlerts.get(alertName({sender:arg,last4:arg2}));if(a?.balanceOnly)mapSMS(null,{...a,bank:bankName(a.sender,""),account:"new"});break}case "pairSMS":pairSMS(arg);break;
  case "pasteSMS":pasteSMS();break;
+ case "approveSMS":approveSMS(arg);break;
  case "reviewSMS":reviewSMS(arg);break;
  case "separateSMS":reviewSMS(arg,true);break;
  case "ignoreSMS":S.ignored.push(arg);candidates=candidates.filter(c=>c.fingerprint!==arg);save();render();toast("Message ignored.");break;
  case "notify":if(NATIVE){Android.requestNotifications();schedule()}else toast("System reminders require the Android build.");break;
  case "exportBackup":fileExport("Bachat_Backup_"+day()+".json",JSON.stringify(S,null,2),"application/json");break;
  case "exportCSV":exportCSV();break;
+ case "storageDiagnostics":{
+  let d={};try{if(NATIVE&&Android.storageDiagnostics)d=JSON.parse(Android.storageDiagnostics())}catch(e){}
+  sheet("Storage diagnostics",'<p class="note">Diagnostics contain no balances, account details or messages.</p><div class="card"><p>'+esc(storageReasons[d.reason]||storageReasons.none)+'</p><p>Last error · '+(d.time?esc(new Date(d.time).toLocaleString(localeName())):"—")+'</p><p>Count · '+(Number(d.count)||0)+'</p><p>Last Android process exit · '+esc(({1:"Self exit",2:"Signal",3:"Low memory",4:"App crash",5:"Native crash",6:"App not responding",7:"Initialization failure",9:"Resource use",10:"User requested",11:"User stopped"})[d.exitReason]||"Unavailable")+'</p><p class="note">Android’s last exit reason may refer to an earlier session.</p></div>',()=>{},"Done");break
+ }
+ case "retryStorage":{
+  storageBlocked=false;P=loadProfiles();S=activeProfile().ledger;
+  if(!storageBlocked){resetSession();page="home"}render();break
+ }
+ case "recoverStorage":{
+  const raw=NATIVE&&Android.ledgerPrevious?.();
+  validation(raw,"No readable previous copy is available.");
+  const recovered=validateProfiles(JSON.parse(raw));
+  if(!await themedConfirm("Recover the previous saved copy? The latest changes may be missing. The current encrypted file will be preserved."))break;
+  validation(Android.recoverPrevious(raw),"Recovery failed. Existing files were retained.");
+  storageBlocked=false;P=recovered;S=activeProfile().ledger;resetSession();page="home";render();toast("Previous copy recovered.");break
+ }
  case "restore":chooseRestore();break;
  case "reset":clearData();break;
  default:await customAction(cmd,arg);break;
@@ -1781,7 +2311,7 @@ window.nativeNotifications=allowed=>{if(allowed){schedule();toast("Payment notif
 window.nativeNotice=toast;window.nativeRestore=restore;
 window.nativeResume=()=>{if(!S.setup)return;syncLive();syncWidget();schedule();if(NATIVE&&(S.settings.autoSync||S.settings.smsLive)&&Android.smsGranted())scan(true)};
 window.bachatBack=()=>{if(confirmationOpen){document.querySelector(".confirmActions button")?.click();return true}if(calcState.target){closeCalculator();return true}if(document.getElementById("modal").innerHTML){closeSheet();return true}if(page!=="home"){
- const parent={dashboard:"appearance",appearance:"settings",widgets:"appearance",calculator:"tools",reports:"intelligence",moneyTools:"more",tools:"moneyTools",rules:"moneyTools",settings:"more",backup:"more",security:"more",quality:"backup",recycle:"backup"};
+ const parent={accounts:accountsParent,dashboard:"appearance",appearance:"settings",widgets:"appearance",calculator:"tools",reports:"intelligence",moneyTools:"more",tools:"moneyTools",rules:"moneyTools",settings:"more",backup:"more",security:"more",quality:"backup",recycle:"backup"};
  navigate(parent[page]||"home");return true
 }return false};
 const palette=['#ffffff','#fff1ad','#d7f3e6','#e2edff','#f0e5ff','#ffdfd8','#ffe5f1','#e5ecec'];
@@ -1867,7 +2397,7 @@ function widgetData(){let accent=accentName();
  const tx=inRange(...range('month',day())),spent=sum(tx,'expense'),budget=S.budgets.find(x=>x.category==="All expenses"),next=calendarEvents(day(),addDays(day(),93)).find(x=>!x.paid);
  return {accent,brand:({safe:"Safe to spend",receivable:"To receive",goal:"Goal savings",upcoming:"Next payment"})[S.settings.widgetFocus]||"Balance",context:activeProfile().name+" · "+new Date().toLocaleDateString(localeName(),{day:'numeric',month:'short'}),amount:money(widgetFocus8(total(),next)),flow:"↙ In "+money(sum(tx,'income'))+"     ↗ Out "+money(spent),upcoming:next?"Next "+formatted(next.date)+(next.amount?" · "+money(next.amount):""):"Calendar ›",budget:budget?"Budget left "+money(budget.amount-spent):"Budgets and goals ›"}
 }
-function syncWidget(){if(NATIVE)try{Android.widget(JSON.stringify(widgetData()))}catch(e){}}
+function syncWidget(){if(NATIVE)try{Android.widget(JSON.stringify({...widgetData(),color:designColors().primary,quiet:!!S.settings.quietWidget}))}catch(e){}}
 function preferences(){navigate("appearance")}
 function legacyPreferences(){
  let x=S.settings,w=widgetData();
@@ -1910,7 +2440,7 @@ async function customAction(cmd,arg){
  case 'monthNow':calDay='';calMonth=monthOf(day());render();break;
  case 'todayPay':calDay=day();calMonth=monthOf(day());render();break;
  case 'term':{let st=f.start.value;validation(st,'Choose a first payment date.');f.end.value=arg==='0'?'':occurrences({start:st,frequency:"monthly"},st,monthDate(monthOf(st),Number(arg))+"-01")[Number(arg)-1];f.frequency.value="monthly";termHint();break}
- case 'goalPlus':{let g=S.goals.find(g=>g.id===arg);sheet('Add to goal',field("Contribution ₹","value","number","","required min=0.01 step=0.01")+'<p class="note">Updates the goal only. Your account balance stays unchanged.</p>',v=>{let n=paise(v.get("value"));validation(n>0&&g.saved+n<=1e14,'Check amount');g.saved+=n;g.history=[...(g.history||[]),{date:day(),amount:n}].slice(-200);save()});break}
+ case 'goalPlus':{let g=S.goals.find(g=>g.id===arg);sheet('Add to goal',field("Contribution ₹","value","number","","required min=0.01 step=0.01")+'<p class="note">Updates the goal only. Your account balance stays unchanged.</p>',v=>{let n=paise(v.get("value"));validation(n>0&&g.saved+n<=1e14,'Check amount');markGoal(g,g.saved+n);g.history=[...(g.history||[]),{date:day(),amount:n}].slice(-200);save()});break}
  case 'split':{let amount=paise(f.amount.value),n=Number(f.people.value);validation(amount>0&&Number.isInteger(n)&&n>=2&&n<=100,'Enter the bill and 2–100 people.');f.amount.value=(Math.round(amount/n)/100).toFixed(2);project();break}
  case 'top':window.scrollTo(0,0);break;
  }
@@ -2099,6 +2629,7 @@ function morePage(){
  ];
  return '<h1>More</h1><div class="card moreGrid"><button class="moreTile moreLead" data-action="nav:moneyTools"><span><strong>Money & tools</strong><small>Plans, bills & budgets</small>'+I("right")+'</span>'+
  '<svg class="moreArt" aria-hidden="true" viewBox="0 0 120 102" fill="none" stroke="#191a17" stroke-width="3" stroke-linejoin="round"><ellipse cx="61" cy="91" rx="46" ry="6" fill="#191a17" opacity=".12" stroke="none"/><g transform="rotate(-9 60 54)"><rect x="14" y="28" width="86" height="54" rx="10" fill="#191a17"/><rect x="26" y="16" width="62" height="42" rx="6" fill="#fffdf6" transform="rotate(-10 57 37)"/><path d="M16 38h77q10 0 10 10v29q0 10-10 10H24q-10 0-10-10V34Z" fill="var(--yellow)"/><rect x="78" y="53" width="29" height="19" rx="8" fill="#fffdf6"/><circle cx="87" cy="62" r="2" fill="#191a17"/></g><path d="M98 6v16M90 14h16M111 27v8m-4-4h8" stroke-linecap="round"/></svg></button>'+
+ '<button class="moreTile moreAccounts" data-action="nav:accounts"><span class="moreIcon">'+I("wallet")+'</span><span><strong>Accounts</strong><small>Bank accounts, cards & wallets</small></span>'+I("right")+'</button>'+
  tiles.map(([icon,title,detail,to])=>'<button class="moreTile" data-action="nav:'+to+'"><span class="moreTop"><span class="moreIcon">'+I(icon)+'</span>'+I("right")+'</span><strong>'+title+'</strong><small>'+detail+'</small></button>').join("")+'</div>'
 }
 function moneyToolsPage(){
@@ -2115,7 +2646,7 @@ function moneyToolsPage(){
 }
 function preferencesPage(){
  return '<div class="sectionHead"><h1>Preferences</h1>'+iconBtn("left","nav:more","Back to More")+'</div><div class="card">'+
- b8row("Theme & colours","Light, dark, AMOLED and accent colour","nav:theme")+
+ b8row("Appearance","Colour, background, cards and navigation","nav:theme")+
  b8row("Home & accessibility","Layout, widgets, text size and feedback","personal")+
  b8row("Currencies","Display currency and offline rates","currencies")+
  b8row("Payment notifications","Allow reminders on this device","notify")+
@@ -2147,7 +2678,7 @@ function searchPage(){
 }
 let customRange=null,globalQuery="",undoTx=null,undoTimer;
 function deleteTransaction(old){validation(!S.transactions.some(t=>t.refundOf===old.id),"Remove linked refunds first.");validation(!old.financeLink,"Manage this entry from its linked record.");let keys=[old.sms,...(old.smsKeys||[])].filter(k=>k&&!S.ignored.includes(k)),p=old.payment&&S.autopays.find(x=>x.id===old.payment.split("|")[0]),pd=old.payment?.split("|")[1];undoTx={profile:P.active,tx:{...old},keys,paid:!!p?.paid.includes(pd)};clearTimeout(undoTimer);undoTimer=setTimeout(()=>{undoTx=null;document.querySelector?.('[data-action="undoDelete"]')?.remove()},30000);
- if(old.openingOffset){validation(Math.abs(acct(old.account).opening-old.openingOffset)<=1e14,"Opening balance out of range.");acct(old.account).opening-=old.openingOffset}data8().trash=[...data8().trash.filter(x=>x.tx.id!==old.id),{...undoTx,at:Date.now()}].slice(-40);S.transactions=S.transactions.filter(x=>x.id!==old.id);S.ignored.push(...keys);if(p)p.paid=p.paid.filter(x=>x!==pd);save();toast("Transaction deleted");let notice=document.getElementById("toast");if(notice.insertAdjacentHTML){clearTimeout(toastTimer);notice.insertAdjacentHTML("beforeend",'<button data-action="undoDelete">Undo</button>');toastTimer=setTimeout(()=>notice.classList.add("hide"),30000)}}
+ if(old.openingOffset){validation(Math.abs(acct(old.account).opening-old.openingOffset)<=1e14,"Opening balance out of range.");acct(old.account).opening-=old.openingOffset}data8().trash=[...data8().trash.filter(x=>x.tx.id!==old.id),{...undoTx,at:Date.now()}].slice(-40);S.transactions=S.transactions.filter(x=>x.id!==old.id);S.ignored.push(...keys);if(p)p.paid=p.paid.filter(x=>x!==pd);save();toast("Transaction deleted");feedback("delete",old.id);let notice=document.getElementById("toast");if(notice.insertAdjacentHTML){clearTimeout(toastTimer);notice.insertAdjacentHTML("beforeend",'<button data-action="undoDelete">Undo</button>');toastTimer=setTimeout(()=>notice.classList.add("hide"),30000)}}
 function validateRestore(u){
  validation(u&&u.tx&&Array.isArray(u.keys)&&u.keys.every(k=>typeof k==="string"),"Invalid recovery entry.");
  let candidate=JSON.parse(JSON.stringify(S)),t=JSON.parse(JSON.stringify(u.tx));
@@ -2177,11 +2708,336 @@ document.addEventListener("pointerdown",armIdle,{passive:true});document.addEven
 document.addEventListener("touchstart",e=>{if(page==="home"&&window.scrollY<=0&&!document.getElementById("modal").innerHTML&&e.touches.length===1)touchStart={y:e.touches[0].clientY,x:e.touches[0].clientX};else touchStart=null},{passive:true});
 document.addEventListener("touchend",e=>{if(touchStart&&e.changedTouches.length===1){let t=e.changedTouches[0];if(t.clientY-touchStart.y>100&&Math.abs(t.clientX-touchStart.x)<50&&page==="home"&&!scanning&&S.setup){syncWidget();render();toast("Dashboard refreshed.")}}touchStart=null},{passive:true});
 
-function accentName(){return ["sun","jade","ocean","iris","rose"].includes(S.settings.accent)?S.settings.accent:"sun"}
-function accentOptions(){return [["sun","Golden yellow","#ffda36"],["jade","Mint jade","#8ce3bd"],["ocean","Ocean blue","#90caff"],["iris","Soft violet","#c8b0f8"],["rose","Dusty rose","#f4acc1"]]}
-function accentPicker(){return '<div class="accentPreview" id="accentPreview"><span>bachat.</span><strong>₹ 24,850</strong><small>Theme preview · sample</small></div><div class="themeGrid">'+accentOptions().map(([k,name,color])=>'<button type="button" class="themeChoice '+(accentName()===k?'selected':'')+'" data-action="chooseAccent:'+k+'"><span class="themeSwatch" style="background:'+color+'">₹</span><span>'+name+'</span>'+(accentName()===k?'<span class="themeCheck">✓</span>':'')+'</button>').join("")+'</div>'}
-function themeScreen(){return '<div class="sectionHead"><h1>App theme</h1>'+iconBtn("left","nav:more","Back")+'</div><p class="note">Choose an accent for this profile. Your light, dark or AMOLED appearance stays independent.</p><div class="card themeCard">'+accentPicker()+'</div>'+section("Display mode",'<div class="stackButtons">'+[["system","Follow device"],["light","Light"],["dark","Dark"],["amoled","AMOLED black"]].map(([m,n])=>'<button class="outline full '+((S.settings.theme||"light")===m?'selectedMode':'')+'" data-action="chooseMode:'+m+'">'+n+((S.settings.theme||"light")===m?' ✓':'')+'</button>').join("")+'</div>')}
-function setAccent(k){validation(accentOptions().some(x=>x[0]===k),"Unknown accent");S.settings.accent=k;save();render()}
+function palette13(){
+ return [
+  ["sun","Golden Honey","#FFD43B","#FFB703"],["jade","Emerald","#52D6A5","#169873"],
+  ["ocean","Arctic Blue","#79C7FF","#3984FF"],["iris","Royal Lavender","#B69CFF","#805AD5"],
+  ["rose","Rose Quartz","#F4A7BB","#D96891"],["sand","Champagne","#E8D5B5","#C4A77D"],
+  ["navy","Midnight Navy","#768BFF","#3949AB"],["copper","Copper","#D99568","#A65D35"],
+  ["mono","Monochrome","#D4D4D4","#929292"],["matcha","Matcha","#B4D98B","#729E49"]
+ ];
+}
+function accentOptions(){return palette13().map(([key,name,color])=>[key,name,color])}
+function validHex(s){return typeof s==="string"&&/^#[0-9a-f]{6}$/i.test(s)}
+function accentName(){
+ const k=S.settings.accent;
+ return palette13().some(x=>x[0]===k)||k==="custom"&&validHex(S.settings.customHex)||k==="wallpaper"?k:"sun"
+}
+function rgbOf(hex){return hex.slice(1).match(/../g).map(x=>parseInt(x,16))}
+function mixHex(a,b,t){
+ const other=rgbOf(b);
+ return "#"+rgbOf(a).map((n,i)=>Math.round(n+(other[i]-n)*t).toString(16).padStart(2,"0")).join("");
+}
+function luminosity(hex){
+ const linear=rgbOf(hex).map(n=>n<11?n/3294.6:Math.pow((n/255+.055)/1.055,2.4));
+ return .2126*linear[0]+.7152*linear[1]+.0722*linear[2];
+}
+function readable(hex,bg){
+ const l=luminosity(bg);
+ for(let i=0;i<=20;i++){
+  const color=mixHex(hex,l>.4?"#000000":"#ffffff",i/20);
+  const c=luminosity(color);
+  if((Math.max(l,c)+.05)/(Math.min(l,c)+.05)>=4.6)return color;
+ }
+ return l>.4?"#000000":"#ffffff";
+}
+let systemColor="",styleSignature="",lastTab="",lastProfile="",lastScreen="",launchShown=false;
+function designColors(){
+ const dark=resolvedTheme()!=="light",key=accentName();
+ let [,,base,second]=palette13().find(x=>x[0]===key)||palette13()[0];
+ if(key==="custom")base=S.settings.customHex;
+ if(key==="wallpaper"){
+  if(!systemColor&&NATIVE&&typeof Android.systemColor==="function")systemColor=Android.systemColor();
+  if(validHex(systemColor))base=systemColor;
+ }
+ if(key==="custom"||key==="wallpaper")second=mixHex(base,"#22252b",.26);
+ const paper=dark?"#282b2e":"#f6f6f3";
+ const primary=readable(dark?mixHex(base,"#161819",.14):base,"#191a17");
+ const deep=readable(dark?base:second,paper);
+ const blend=readable(mixHex(primary,second,.43),"#191a17");
+ return {primary,deep,blend,soft:mixHex(paper,primary,dark?.14:.19)};
+}
+const scenes=[["aurora","Aurora"],["silk","Liquid silk"],["contours","Topographic"],["mesh","Mesh gradient"],["orbits","Orbital"],["glass","Frosted glass"],["grain","Paper grain"],["plain","Pure minimal"]];
+const finishes=[["lines","Contour"],["silk","Gradient"],["satin","Metallic"],["prism","Holographic"],["facets","Geometric"],["plain","Solid"]];
+const navItems=[["home","home","Home"],["ledger","ledger","Activity"],["intelligence","chart","Insights"],["more","settings","More"]];
+function orderedNav(){
+ const order=S.settings.tabOrder;
+ if(!Array.isArray(order)||order.length!==4||new Set(order).size!==4||!order.every(k=>navItems.some(x=>x[0]===k)))return navItems;
+ return order.map(k=>navItems.find(x=>x[0]===k));
+}
+function bounded(v,def,min=0,max=100){return Number.isFinite(v)?Math.max(min,Math.min(max,v)):def}
+function motionOK(){
+ return !S.settings.still&&typeof matchMedia==="function"&&!matchMedia("(prefers-reduced-motion: reduce)").matches&&!document.hidden;
+}
+function applyDesign(){
+ const el=document.body,s=S.settings;
+ if(!el?.style?.setProperty)return;
+ const scene=scenes.some(x=>x[0]===s.scene)?s.scene:"aurora";
+ el.dataset.scene=scene;
+ el.dataset.finish=finishes.some(x=>x[0]===s.finish)?s.finish:"lines";
+ el.classList.toggle("docked",s.dock!==false);
+ el.classList.toggle("sleeping",!!document.hidden);
+ const mode=resolvedTheme();
+ const signature=JSON.stringify([s.accent,s.customHex,systemColor,mode,scene,s.strength,s.dim,s.speed,s.transparency,s.layout,s.face,s.weight]);
+ if(signature===styleSignature)return;
+ styleSignature=signature;
+ const {primary,deep,blend,soft}=designColors();
+ const mix=bounded(s.transparency,scene==="glass"?16:4,0,23);
+ const alpha=bounded(s.strength,68)/100*(mode==="amoled"?1-bounded(s.dim,40)/100:1);
+ const [curve,space]=s.layout==="compact"?[16,13]:s.layout==="roomy"?[28,22]:[23,17];
+ const vars={yellow:primary,accentText:deep,accentDeep:deep,light:soft,shine:blend,
+  veil:"rgba("+rgbOf(primary).join(",")+",.36)",wash:"rgba("+rgbOf(blend).join(",")+",.24)",
+  "scene-alpha":alpha,"scene-speed":bounded(s.speed,42,20,90)+"s",curve:curve+"px","card-space":space+"px",
+  surface:"color-mix(in srgb,var(--white) "+(100-mix)+"%,transparent)",
+  face:s.face==="device"?"system-ui":s.face==="serif"?"serif":"Nunito",weight:[600,700,800,900].includes(s.weight)?s.weight:800};
+ for(const [k,v] of Object.entries(vars))el.style.setProperty("--"+k,String(v));
+ if(NATIVE&&typeof Android.accent==="function")Android.accent(primary);
+}
+function themeScreen(){
+ const s=S.settings;
+ return '<div class="sectionHead"><h1>Appearance</h1>'+iconBtn("left","nav:settings","Back to preferences")+'</div>'+
+ '<div class="card themeCard">'+accentPicker()+'<div class="rail">'+shortcut("Custom HEX","design:hex")+
+ (NATIVE&&typeof Android.systemColor==="function"&&validHex(Android.systemColor())?shortcut("Device colour","design:wallpaper"):"")+'</div></div>'+
+ section("Personalise",'<div class="card">'+[
+ ["scene","Background",scenes.find(x=>x[0]===s.scene)?.[1]||"Aurora"],["finish","Balance card",finishes.find(x=>x[0]===s.finish)?.[1]||"Contour"],
+ ["layout","Text & spacing","Font, weight and card layout"],["nav","Navigation","Dock, gestures and tab order"],["icons","Category icons","Choose symbols for transactions"],
+ ["mode","Display mode",s.theme||"light"],...(NATIVE&&typeof Android.launcherStyle==="function"?[["launcher","App icon","Choose a launcher icon"]]:[])
+ ].map(([id,label,hint])=>b8row(label,hint,"design:"+id)).join("")+b8switch("Reduce motion","Keep backgrounds and transitions still","still")+'</div>');
+}
+function designEditor(part){
+ const s=S.settings;
+ if(part==="wallpaper"){systemColor=Android.systemColor();s.accent="wallpaper";save();render();return}
+ if(part==="launcher"){
+  sheet("App icon",'<p class="note">Applies to the device. Your launcher may take a moment to refresh.</p>'+select("Icon","icon",[["Classic","Classic"],["Midnight","Midnight"],["Pearl","Pearl"]],Android.launcherStyle()),f=>Android.changeLauncher(f.get("icon")));return
+ }
+ if(part==="hex"){
+  const color=validHex(s.customHex)?s.customHex:designColors().primary;
+  sheet("Custom colour",field("HEX","hex","text",color,'pattern="#[a-fA-F0-9]{6}" required maxlength="7"')+field("Pick a colour","picker","color",color)+'<p class="note">Bachat adjusts button and label colours for readability.</p>',f=>{
+   const hex=f.get("hex");validation(validHex(hex),"Use # followed by six hex digits.");s.customHex=hex;s.accent="custom";save()
+  });
+  const {hex,picker}=modal().elements;
+  picker.oninput=()=>hex.value=picker.value;hex.oninput=()=>{if(validHex(hex.value))picker.value=hex.value};return
+ }
+ if(part==="icons"){
+  const options=[...cats("expense"),...cats("income")];
+  sheet("Category icons",select("Category","category",[...new Set(options)])+field("Emoji or symbol","symbol","text","","maxlength=16")+'<p class="note">Leave blank to use the standard icon.</p>',f=>{
+   const symbol=f.get("symbol").trim();
+   validation([...symbol].length<=8,"Use a single emoji or a short symbol.");
+   s.categoryIcons={...s.categoryIcons,[hash(f.get("category"))]:symbol};save()
+  });
+  const {category,symbol}=modal().elements;
+  category.onchange=()=>symbol.value=s.categoryIcons?.[hash(category.value)]||"";category.onchange();return
+ }
+ if(part==="nav"){
+  let order=orderedNav().slice();
+  sheet("Navigation",tick("Floating dock","dock",s.dock!==false)+tick("Hide while scrolling down","hideDock",!!s.hideDock)+tick("Swipe to switch tabs","gestures",!!s.gestures)+'<h3>Tab order</h3><div id="tabOrder"></div>',f=>{
+   for(const k of ["dock","hideDock","gestures"])s[k]=f.has(k);
+   s.tabOrder=order.map(x=>x[0]);save()
+  });
+  const list=document.getElementById("tabOrder");
+  function draw(){
+   list.innerHTML=order.map((x,i)=>'<div class="designRow"><span>'+x[2]+'</span>'+[-1,1].map(d=>'<button type="button" aria-label="Move '+x[2]+(d<0?" up":" down")+'" data-move="'+d+'" data-tab="'+i+'" '+(!order[i+d]?"disabled":"")+'>'+ (d<0?"↑":"↓")+'</button>').join("")+'</div>').join("")
+  }
+  list.onclick=e=>{let i=Number(e.target.dataset.tab),j=i+Number(e.target.dataset.move);if(order[j]){[order[i],order[j]]=[order[j],order[i]];draw()}};draw();return
+ }
+ if(part==="layout"){
+  sheet("Text & spacing",select("Font","face",[["nunito","Nunito"],["device","Device font"],["serif","Serif"]],s.face)+select("Label weight","weight",["600","700","800","900"],String(s.weight||800))+select("Cards","layout",[["rounded","Rounded"],["compact","Compact"],["roomy","Spacious"]],s.layout),f=>{
+   s.face=f.get("face");s.layout=f.get("layout");s.weight=Number(f.get("weight"));save()
+  });return
+ }
+ if(part==="mode"){
+  sheet("Display mode",select("Appearance","theme",[["light","Light"],["dark","Dark"],["amoled","AMOLED black"],["system","Follow device"],["timed","Follow a schedule"]],s.theme)+
+   '<div id="hours">'+field("Light from","lightAt","time",clockValue(s.lightAt,"07:00"),"required")+field("Dark from","darkAt","time",clockValue(s.darkAt,"19:00"),"required")+tick("AMOLED at night","blackNight",!!s.blackNight)+'</div>',f=>{
+   validation(f.get("theme")!=="timed"||f.get("lightAt")!==f.get("darkAt"),"Choose different times.");
+   for(const k of ["theme","lightAt","darkAt"])s[k]=f.get(k);
+   s.blackNight=f.has("blackNight");save()
+  });
+  const mode=modal().elements.theme;
+  mode.onchange=()=>document.getElementById("hours").hidden=mode.value!=="timed";mode.onchange();return
+ }
+ const background=part==="scene", choices=background?scenes:finishes;
+ let chosen=choices.find(x=>x[0]===s[part])?.[0]||choices[0][0];
+ const slider=(title,k,def,min,max)=>field(title,k,"range",bounded(s[k],def,min,max),'min="'+min+'" max="'+max+'"');
+ const tuning=background?'<div class="designTools">'+slider("Intensity","strength",68,0,100)+slider("Cycle length in seconds","speed",42,20,90)+slider("Card transparency","transparency",chosen==="glass"?16:4,0,23)+slider("AMOLED dimming","dim",40,0,100)+'</div>':tick("Show piggy bank watermark","stamp",s.stamp!==false);
+ sheet(background?"Background":"Balance card",'<div class="styleChoices">'+choices.map(([id,label])=>'<button type="button" data-choice="'+id+'" aria-pressed="'+(chosen===id)+'"><i class="sampleScene" data-sample="'+id+'"></i>'+label+'</button>').join("")+'</div>'+tuning,f=>{
+  s[part]=chosen;
+  if(background)for(const k of ["strength","speed","transparency","dim"])s[k]=Number(f.get(k));
+  else s.stamp=f.has("stamp");
+  save()
+ });
+ const form=modal();
+ form.querySelectorAll("input[type=range]").forEach(input=>{
+  const output=document.createElement("output");
+  input.parentElement.querySelector("span").appendChild(output);
+  input.oninput=()=>output.textContent=input.value+(input.name==="speed"?" s":"%");
+  input.oninput();
+ });
+ form.querySelectorAll("[data-choice]").forEach(b=>b.onclick=()=>{
+  chosen=b.dataset.choice;
+  form.querySelectorAll("[data-choice]").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  if(background&&chosen==="glass"){form.elements.transparency.value=16;form.elements.transparency.oninput()}
+ });
+}
+function clockValue(t,fallback){return typeof t==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t)?t:fallback}
+function resolvedTheme(){
+ const s=S.settings,t=s.theme;
+ if(t==="timed"){
+  const now=new Date().toTimeString().slice(0,5),start=clockValue(s.lightAt,"07:00"),end=clockValue(s.darkAt,"19:00");
+  const light=start<end?now>=start&&now<end:now>=start||now<end;
+  return light?"light":s.blackNight?"amoled":"dark";
+ }
+ if(t==="system")return typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+ return ["dark","amoled"].includes(t)?t:"light";
+}
+let previousFigure=null;
+function animateBalance(){
+ const el=document.querySelector(".balanceCard .bigmoney");
+ if(!el||S.settings.mask||!motionOK()){previousFigure=null;return}
+ const next=Number(el.dataset.figure),previous=previousFigure;
+ previousFigure=next;
+ if(previous==null||previous===next||!Number.isSafeInteger(next))return;
+ // Six formatted values per change. No ledger reads, frame loop or layout reads.
+ const values=Array.from({length:6},(_,i)=>money(Math.round(previous+(next-previous)*(i+1)/6)));
+ for(let i=0;i<6;i++)setTimeout(()=>{
+  if(el.isConnected&&!S.settings.mask&&motionOK())el.textContent=values[i];
+  else if(el.isConnected)el.textContent=showMoney(next);
+ },i*32);
+}
+let heroAccount="",gesture=null,scheduleTimer=0,lastScroll=0;
+function balanceFace(tx,a){
+ const accounts=S.accounts.filter(x=>!x.archived);
+ const n=a?accounts.findIndex(x=>x.id===a.id)+1:0;
+ const rows=a?tx.filter(t=>t.account===a.id):tx;
+ const label=a?esc(a.name):"Available balance";
+ const amount=a?balance(a):total();
+ return (S.settings.stamp===false?"":'<div aria-hidden="true" class="brand-pig"></div>')+
+ '<div class="balanceLabel"><div class="eyebrow">'+label+'</div><button data-action="mask" aria-label="'+(S.settings.mask?"Show balances":"Hide balances")+'">'+I(S.settings.mask?"eyeOff":"eye")+'</button></div>'+
+ '<button class="bigmoney" data-figure="'+(S.settings.mask?"":amount)+'" data-action="mask" aria-label="'+esc(showMoney(amount))+' · Toggle privacy">'+showMoney(amount)+'</button>'+
+ (accounts.length?'<div class="cycle">'+iconBtn("left","cycleAccount:prev","Previous account")+'<span aria-live="polite">'+(n?n+" / "+accounts.length:"All accounts")+'</span>'+iconBtn("right","cycleAccount:next","Next account")+'</div>':"")+
+ '<div class="heroLine"></div><div class="heroGrid"><div><span>↙ Income · '+new Date().toLocaleDateString(localeName(),{month:"short"})+'</span><strong>'+showMoney(sum(rows,"income"))+'</strong></div><div><span>↗ Expenses</span><strong>'+showMoney(sum(rows,"expense"))+'</strong></div></div>';
+}
+function cycleAccount(direction){
+ const card=document.querySelector(".balanceCard");if(!card)return;
+ const ids=["",...S.accounts.filter(a=>!a.archived).map(a=>a.id)];
+ heroAccount=ids[(Math.max(0,ids.indexOf(heroAccount))+direction+ids.length)%ids.length];
+ const focus=card.contains(document.activeElement);
+ card.innerHTML=balanceFace(inRange(...range("month",day())),acct(heroAccount));
+ animateBalance();
+ if(focus)card.querySelector(direction===1?'[data-action="cycleAccount:next"]':'[data-action="cycleAccount:prev"]')?.focus({preventScroll:true});
+ if(motionOK())card.querySelector(".bigmoney").animate?.([{transform:"translateX("+direction*14+"px)",opacity:.5},{transform:"none",opacity:1}],{duration:200});
+}
+function scheduleAppearance(){
+ clearTimeout(scheduleTimer);
+ if(S.settings.theme!=="timed"||document.hidden)return;
+ const now=new Date(),next=["lightAt","darkAt"].map((key,i)=>{
+  const [h,m]=clockValue(S.settings[key],i?"19:00":"07:00").split(":");
+  const d=new Date();d.setHours(+h,+m,0,0);if(d<=now)d.setDate(d.getDate()+1);return d-now;
+ });
+ scheduleTimer=setTimeout(refreshAppearance,Math.min(...next)+150);
+}
+function designRendered(){
+ if(!document.querySelector||!document.body?.style)return;
+ const tabs=orderedNav(),tab=activeTab(),profile=P.active;
+ if(lastProfile!==profile)previousFigure=null;
+ animateBalance();
+ const nav=document.querySelector(".nav"),moving=motionOK();
+ if(nav&&lastTab&&tab&&lastTab!==tab&&moving){
+  const delta=tabs.findIndex(x=>x[0]===lastTab)-tabs.findIndex(x=>x[0]===tab);
+  nav.style.setProperty("--slide",delta*Math.min(window.innerWidth-24,610)/4+"px");
+ }
+ if(moving){
+  if(!launchShown)document.querySelector(".homeLogo")?.animate?.([{opacity:.35,transform:"translateY(4px)"},{opacity:1,transform:"none"}],{duration:320});
+  if(lastProfile&&profile!==lastProfile)document.querySelector(".profileBadge")?.animate?.([{transform:"scale(.91)"},{transform:"scale(1)"}],{duration:230});
+ }
+ launchShown=true;lastProfile=profile;lastTab=tab;
+ if(lastScreen!==page){lastScroll=0;lastScreen=page}
+ scheduleAppearance();
+}
+function rowMotion(kind,id){
+ // Only animate an on-screen source. Never copy ledger or SMS content into overlays.
+ const sms=kind==="sms",prefix=sms?"approveSMS:":"editTx:";
+ const source=Array.from(document.querySelectorAll('[data-action^="'+prefix+'"]')).find(el=>el.dataset.action===prefix+id);
+ const box=(sms?source?.closest(".card"):source)?.getBoundingClientRect();
+ if(!box||box.bottom<=0||box.top>=innerHeight||!box.width)return;
+ const end=sms&&document.querySelector('.nav [data-action="nav:ledger"]')?.getBoundingClientRect();
+ if(sms&&(!end||end.top>=innerHeight))return;
+ const mark=document.createElement("div");
+ mark.setAttribute("aria-hidden","true");
+ mark.style.cssText="position:fixed;pointer-events:none;z-index:89;border-radius:18px;background:var(--yellow);color:#191a17;display:grid;place-items:center;font-weight:900";
+ Object.assign(mark.style,{top:box.top+"px",left:box.left+"px",width:box.width+"px",height:box.height+"px"});
+ let frames=[{opacity:.32,transform:"scaleY(1)"},{opacity:0,transform:"scaleY(0)"}];
+ if(sms){
+  const x=box.left+box.width/2,y=Math.min(innerHeight-40,Math.max(40,box.top+box.height/2));
+  Object.assign(mark.style,{top:y-16+"px",left:x-16+"px",width:"32px",height:"32px"});
+  mark.textContent="✓";
+  frames=[{transform:"none"},{transform:"translate("+(end.left+end.width/2-x)+"px,"+(end.top+18-y)+"px) scale(.45)",opacity:0}];
+ }
+ document.body.appendChild(mark);
+ const effect=mark.animate(frames,{duration:sms?310:160,easing:"ease-out"});
+ effect.onfinish=effect.oncancel=()=>mark.remove();
+}
+function feedback(kind,id){
+ if(!motionOK())return;
+ if(id&&Element.prototype.animate)rowMotion(kind,id);
+ const target=document.getElementById("toast");
+ if(kind==="income")document.querySelector(".balanceCard")?.animate?.([{opacity:.72},{opacity:1}],{duration:260});
+ const enter=kind==="delete"?{transform:"translateX(-50%) scaleY(.65)",opacity:.3}:kind==="income"?{transform:"translateX(-50%) scale(.91)",opacity:.6}:kind==="expense"?{transform:"translate(-50%,-12px)",opacity:.5}:{transform:"translate(-50%,10px)",opacity:.45};
+ target?.animate?.([enter,{transform:"translateX(-50%)",opacity:1}],{duration:220,easing:"ease-out"});
+ if(kind==="goal")for(let i=0;i<10;i++){
+  const dot=document.createElement("i");dot.className="rewardDot";document.body.appendChild(dot);
+  const animation=dot.animate([{transform:"translate(0,0)"},{transform:"translate("+(i-4.5)*24+"px,"+(-60-30*(i%3))+"px)",opacity:0}],{duration:550});
+  animation.onfinish=()=>dot.remove();
+ }
+}
+function markGoal(g,value){
+ const crossed=g.saved<g.target&&value>=g.target;g.saved=value;
+ if(crossed){toast("Goal reached");feedback("goal")}
+}
+function refreshAppearance(){
+ const mode=resolvedTheme();
+ document.body.classList.toggle("dark",mode!=="light");
+ document.body.classList.toggle("amoled",mode==="amoled");
+ applyDesign();if(NATIVE)Android.theme?.(mode);
+ scheduleAppearance();
+}
+document.addEventListener("visibilitychange",()=>{
+ if(!document.body?.style)return;
+ document.body.classList.toggle("sleeping",!!document.hidden);
+ if(!document.hidden){
+  systemColor="";styleSignature="";
+  refreshAppearance();
+ }else clearTimeout(scheduleTimer);
+});
+document.addEventListener("scroll",()=>{
+ if(!S.settings.hideDock||!document.body)return;
+ const y=window.scrollY;
+ if(y<=40||Math.abs(y-lastScroll)>12){
+  document.body.classList.toggle("dockAway",y>80&&y>lastScroll&&y+innerHeight<document.documentElement.scrollHeight-18);
+  lastScroll=y;
+ }
+},{passive:true});
+document.addEventListener("touchstart",e=>{
+ gesture=null;
+ if(e.touches.length!==1||e.target.closest(".sheet,.nav,.rail,input,select,textarea,.chart,.sheetOverlay,details,[role=dialog]"))return;
+ const t=e.touches[0],hero=!!e.target.closest(".balanceCard");
+ if(hero||S.settings.gestures&&orderedNav().some(x=>x[0]===page)&&t.clientX>26&&t.clientX<innerWidth-26)
+  gesture={x:t.clientX,y:t.clientY,hero};
+},{passive:true});
+document.addEventListener("touchend",e=>{
+ const g=gesture;gesture=null;
+ if(!g||e.touches.length)return;
+ const t=e.changedTouches[0],dx=g.x-t.clientX;
+ if(Math.abs(dx)<70||Math.abs(dx)<2*Math.abs(t.clientY-g.y))return;
+ const dir=Math.sign(dx);
+ if(g.hero)cycleAccount(dir);
+ else{const tabs=orderedNav(),next=tabs[tabs.findIndex(x=>x[0]===page)+dir];if(next)navigate(next[0])}
+},{passive:true});
+function accentPicker(){return '<div class="accentPreview" id="accentPreview"><span>bachat.</span><strong>'+esc(money(2485000))+'</strong><small>Theme preview · sample</small></div><div class="themeGrid">'+accentOptions().map(([k,name,color])=>'<button type="button" class="themeChoice '+(accentName()===k?'selected':'')+'" data-action="chooseAccent:'+k+'"><span class="themeSwatch" style="background:'+color+'">₹</span><span>'+name+'</span>'+(accentName()===k?'<span class="themeCheck">✓</span>':'')+'</button>').join("")+'</div>'}
+function setAccent(k){
+ validation(accentOptions().some(x=>x[0]===k),"Unknown accent");
+ S.settings.accent=k;save();render();
+ if(motionOK())document.querySelector(".themeCard")?.animate?.([{opacity:.8},{opacity:1}],{duration:180});
+}
 function eventDirection(k){return ["lent","reimbursement","income"].includes(k)?"in":["card","loan","borrowed","autopay"].includes(k)?"out":"other"}
 function plannerEventAmount(x){return x.dueAmount||x.amount||0}
 function reminderOffsets(x){return Array.isArray(x.reminderOffsets)?[...new Set(x.reminderOffsets)].sort((a,b)=>b-a):x.kind==="lent"?[7,1,0]:[7,1]}
@@ -2324,7 +3180,6 @@ function unlockBackup(raw){sheet("Decrypt backup",field("Backup passphrase","pas
 function data8(l=S){return l.refinement||(l.refinement={loans:[],checks:[],trash:[]})}
 function history8(x,l=S){return data8(l).loans.filter(e=>e.item===x.id)}
 function ordinary8(t){return !t.financeLink}
-function resolvedTheme(){let t=S.settings.theme||"light";return t==="system"?(typeof matchMedia==="function"&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"):t}
 function validate8(l){
  let q=l.settings;if(q.dashboardOrder!==undefined)validation(Array.isArray(q.dashboardOrder)&&q.dashboardOrder.length<=7&&q.dashboardOrder.every(x=>dashIds().includes(x))&&new Set(q.dashboardOrder).size===q.dashboardOrder.length,"Invalid dashboard layout");if(q.widgetFocus!==undefined)validation(["balance","safe","receivable","upcoming","goal"].includes(q.widgetFocus),"Invalid widget focus");let d=l.refinement;if(!d){validation(!l.transactions.some(t=>t.financeLink),"Missing linked records");return}
  validation(["loans","checks","trash"].every(k=>Array.isArray(d[k]))&&d.loans.length<=2000&&d.checks.length<=200&&d.trash.length<=40,"Invalid refinement data");
@@ -2332,7 +3187,7 @@ function validate8(l){
  for(let e of d.loans){validation(e&&typeof e.id==="string"&&!ids.has(e.id)&&["lent","borrowed"].includes(itemById.get(e.item)?.kind)&&["principal","repayment"].includes(e.role)&&["record","link","track"].includes(e.mode)&&Number.isSafeInteger(e.amount)&&e.amount>0&&Number.isSafeInteger(e.before)&&e.before>=0&&typeof e.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(e.date)&&day(dateOf(e.date))===e.date&&Number.isSafeInteger(e.beforeDue)&&e.beforeDue>=0&&typeof e.beforePaid==="boolean"&&typeof e.beforeInclude==="boolean","Invalid lending history");ids.add(e.id);if(e.mode!=="track"){let t=txById.get(e.tx);validation(t&&t.financeLink?.kind==="loan"&&t.financeLink.id===e.id&&t.amount===e.amount&&t.date===e.date&&t.type===loanType8(itemById.get(e.item),e.role)&&!linked.has(t.id),"Invalid loan link");linked.add(t.id)}}
  for(let c of d.checks){validation(c&&typeof c.id==="string"&&typeof c.account==="string"&&Number.isSafeInteger(c.observed)&&Number.isSafeInteger(c.calculated)&&typeof c.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(c.date)&&day(dateOf(c.date))===c.date&&typeof c.resolved==="boolean","Invalid reconciliation");if(c.tx){let t=txById.get(c.tx);validation(t&&t.financeLink?.kind==="reconcile"&&t.financeLink.id===c.id&&t.account===c.account&&t.amount===Math.abs(c.observed-c.calculated)&&t.type===(c.observed>c.calculated?"income":"expense")&&!linked.has(t.id),"Invalid adjustment link");linked.add(t.id)}}
  validation(l.transactions.every(t=>!t.financeLink||linked.has(t.id)),"Orphaned linked transaction");
- for(let u of d.trash){let t=u?.tx;validation(t&&typeof t.id==="string"&&/^[a-zA-Z0-9_-]+$/.test(t.id)&&["income","expense","transfer"].includes(t.type)&&Number.isSafeInteger(t.amount)&&t.amount>0&&t.amount<=1e14&&typeof t.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&day(dateOf(t.date))===t.date&&typeof t.category==="string"&&typeof t.note==="string"&&!t.financeLink&&Array.isArray(u.keys)&&u.keys.every(k=>typeof k==="string")&&Number.isFinite(u.at),"Invalid recycle entry")}
+ for(let u of d.trash){let t=u?.tx;if(t)validateEdits(t);validation(t&&typeof t.id==="string"&&/^[a-zA-Z0-9_-]+$/.test(t.id)&&["income","expense","transfer"].includes(t.type)&&Number.isSafeInteger(t.amount)&&t.amount>0&&t.amount<=1e14&&typeof t.date==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(t.date)&&day(dateOf(t.date))===t.date&&typeof t.category==="string"&&typeof t.note==="string"&&!t.financeLink&&Array.isArray(u.keys)&&u.keys.every(k=>typeof k==="string")&&Number.isFinite(u.at),"Invalid recycle entry")}
 }
 function b8row(title,detail,action,right=""){return '<button type="button" class="b8row" data-action="'+esc(action)+'"><div class="meta"><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small></div>'+(right||I("right"))+'</button>'}
 function b8switch(title,detail,key,reverse=false){let on=reverse?!S.settings[key]:!!S.settings[key];return '<button role="switch" aria-checked="'+on+'" class="b8row" data-action="pref8:'+key+'"><div class="meta"><strong>'+esc(title)+'</strong><small>'+esc(detail)+'</small></div><span class="b8switch '+(on?'on':'')+'"></span></button>'}
@@ -2453,7 +3308,7 @@ function loans8(){let xs=planning().items.filter(x=>["lent","borrowed"].includes
 function loanDetail8(id){let x=planning().items.find(x=>x.id===id);validation(x,"Record not found");let h=history8(x);sheet(x.name,'<div class="hero"><div class="eyebrow">Outstanding</div><div class="bigmoney">'+showMoney(x.amount)+'</div></div><div class="b8nav">'+(!x.paid?shortcut("Record repayment","loanEvent8:"+id+":repayment")+(!h.length?shortcut("Record/link original amount","loanEvent8:"+id+":principal"):""):"")+(!h.length?shortcut("Edit tracking record","editPlan:"+id):shortcut("Undo last event","undoLoan8:"+id)+shortcut("Edit reminder","loanReminder8:"+id))+'</div><p class="note">Loan movements affect actual account balances, not ordinary income or spending. Tracking-only events do not change balances.</p><div class="card">'+(h.slice().reverse().map(e=>'<div class="b8row"><div class="meta"><strong>'+esc(e.role+" · "+e.mode)+'</strong><small>'+formatted(e.date)+'</small></div><b>'+showMoney(e.amount)+'</b></div>').join("")||"No linked history")+'</div>',()=>{},"Close")}
 function loanReminder8(id){let x=planning().items.find(x=>x.id===id);validation(x,"Loan not found");sheet("Repayment reminder",field("Person / reminder name","name","text",x.name,'required maxlength="100"')+field("Next due date","date","date",x.date)+moneyField("Next amount due (₹)","dueAmount",x.dueAmount)+reminderOptions(x)+field("Notes","note","text",x.note,'maxlength="300"'),f=>{let amount=paise(f.get("dueAmount")||0),date=String(f.get("date")),name=String(f.get("name")).trim();validation(name&&amount>=0&&amount<=x.amount&&(!amount||date),"Check name, date and amount.");Object.assign(x,{name,date,dueAmount:amount,note:String(f.get("note")),reminderOffsets:[7,3,1,0].filter(n=>f.has("remind"+n)),reminderTime:String(f.get("reminderTime"))});save()})}
 function loanEventForm8(id,role){let x=planning().items.find(x=>x.id===id);validation(x,"Loan not found");let candidates=S.transactions.filter(t=>!t.financeLink&&!t.payment&&t.type===loanType8(x,role)).slice(-100).reverse();sheet(role==="principal"?"Original loan movement":"Record repayment",moneyField("Amount (₹)","amount",role==="principal"?x.amount:0)+field("Date","date","date",day(),'required max="'+day()+'"')+select("How to record","mode",[["link","Link already recorded entry"],["record","Add new cash movement"],["track","Tracking only (no balance change)"]],"link")+accountsSelect("Account","account")+select("Existing entry (for linking)","tx",[["","Choose entry"],...candidates.map(t=>[t.id,formatted(t.date)+" · "+money(t.amount)+" · "+(acct(t.account)?.name||"")+" · "+t.note])],"")+'<p class="note">For linking, use the existing entry date, account and amount. Recording blocks an exact matching entry. Tracking only is for money already reflected elsewhere.</p>',f=>{loanEvent8(id,role,String(f.get("mode")),paise(f.get("amount")),String(f.get("date")),String(f.get("account")),String(f.get("tx")));page="loans"},"Save event")}
-function recordCheck8(account,observed,adjust=false){let a=acct(account);validation(a&&Number.isSafeInteger(observed)&&Math.abs(observed)<=1e14,"Invalid observed balance.");validation(data8().checks.length<200,"Balance check history limit reached.");let calculated=balance(a),c={id:uid(),account,observed,calculated,date:day(),resolved:observed===calculated};if(adjust&&observed!==calculated){let delta=observed-calculated,t={id:uid(),account,type:delta>0?"income":"expense",amount:Math.abs(delta),date:day(),category:"Balance adjustment",note:"Balance check adjustment",created:Date.now(),financeLink:{kind:"reconcile",id:c.id}};validation(Number.isSafeInteger(t.amount)&&t.amount<=1e14,"Adjustment too large.");S.transactions.push(t);c.tx=t.id;c.resolved=true}validation(data8().checks.length<200,"Balance check history limit reached.");data8().checks.push(c);save();return c}
+function recordCheck8(account,observed,adjust=false,persist=true){let a=acct(account);validation(a&&Number.isSafeInteger(observed)&&Math.abs(observed)<=1e14,"Invalid observed balance.");validation(data8().checks.length<200,"Balance check history limit reached.");let calculated=balance(a),c={id:uid(),account,observed,calculated,date:day(),resolved:observed===calculated};if(adjust&&observed!==calculated){let delta=observed-calculated,t={id:uid(),account,type:delta>0?"income":"expense",amount:Math.abs(delta),date:day(),category:"Balance adjustment",note:"Balance check adjustment",created:Date.now(),financeLink:{kind:"reconcile",id:c.id}};validation(Number.isSafeInteger(t.amount)&&t.amount<=1e14,"Adjustment too large.");S.transactions.push(t);c.tx=t.id;c.resolved=true}validation(data8().checks.length<200,"Balance check history limit reached.");data8().checks.push(c);if(persist)save();return c}
 function reconcile8(){return '<h1>Balance check</h1><p class="note">Compare manually verified balances; no bank connection. An adjustment is optional and never counted as ordinary income or expense.</p>'+btn("New balance check","check8","full")+'<div class="card b8card">'+(data8().checks.slice().reverse().map(c=>'<div class="b8row"><div class="meta"><strong>'+esc(acct(c.account)?.name||"Removed account")+'</strong><small>'+formatted(c.date)+' · '+(c.resolved?"Resolved":"Open")+' · Difference '+showMoney(c.observed-c.calculated)+'</small></div>'+(c.tx?btn("Undo","undoCheck8:"+c.id):!c.resolved?btn("Recheck","recheck8:"+c.id):"")+'</div>').join("")||empty("No checks yet","Start with a verified bank or cash balance."))+'</div>'}
 function checkForm8(){validation(S.accounts.length,"Create an account first.");sheet("Compare balance",accountsSelect("Account","account")+field("Actual balance (₹)","observed","number","",'required step="0.01"')+tick("Post a balance adjustment if different","adjust",false)+'<p class="note">Leave unchecked to investigate first. Adjustment changes ledger balance today without changing historical entries.</p>',async f=>{let a=acct(String(f.get("account"))),amount=Math.round(Number(f.get("observed"))*100);if(f.has("adjust"))validation(await themedConfirm("Post a balance adjustment of "+money(amount-balance(a))+"?"),"Cancelled.");recordCheck8(a.id,amount,f.has("adjust"));page="reconcile"},"Save check")}
 function recycle8(){return '<h1>Recently deleted</h1><p class="note">Up to 40 recent deleted transactions per profile. Restore checks account and SMS links first.</p><div class="card">'+(data8().trash.slice().reverse().map(u=>'<div class="b8row"><div class="meta"><strong>'+esc(u.tx.note||u.tx.category)+'</strong><small>'+formatted(u.tx.date)+' · '+showMoney(u.tx.amount)+'</small></div>'+btn("Restore","restore8:"+u.tx.id)+'</div>').join("")||empty("Nothing to restore","Deleted activity appears here."))+'</div>'+btn("Clear recently deleted","purge8","full")}
@@ -2502,7 +3357,7 @@ function quality8(){
  b8row("Recently deleted",data8().trash.length+" recoverable entries","nav:recycle")+b8row("Encrypted backups","Export or restore all profiles","nav:backup")+b8row("Balance check","Verify actual account balances","nav:reconcile")+'</div>'
 }
 function widgetFocus8(balance,next){switch(S.settings.widgetFocus){case "safe":return financePosition().safe;case "receivable":return planning().items.filter(x=>x.kind==="lent"&&!x.paid).reduce((a,x)=>a+x.amount,0);case "goal":return S.goals.reduce((a,g)=>a+g.saved,0);case "upcoming":return next?.amount||0;default:return balance}}
-function widgets8(){let w=widgetData();return '<h1>Widgets</h1><div class="hero"><b>'+esc(w.brand)+'</b><div class="bigmoney">'+esc(w.amount)+'</div>'+esc(w.flow||"")+'</div><div class="card">'+b8switch("Show figures on widgets","Visible to anyone who sees your Home screen","shareWidget")+["balance","safe","receivable","upcoming","goal"].map(k=>b8row(({balance:"Balance",safe:"Safe to spend",receivable:"Money to receive",upcoming:"Next payment",goal:"Savings goals"})[k],(S.settings.widgetFocus||"balance")===k?"Selected":"Choose this focus","widget8:"+k)).join("")+'</div><p class="note">All installed Bachat widget sizes use the active profile and selected focus. App lock and balance masking hide figures.</p>'}
+function widgets8(){let w=widgetData();return '<h1>Widgets</h1><div class="hero"><b>'+esc(w.brand)+'</b><div class="bigmoney">'+esc(w.amount)+'</div>'+esc(w.flow||"")+'</div><div class="card">'+b8switch("Minimal widget","Hide secondary details","quietWidget")+b8switch("Show figures on widgets","Visible to anyone who sees your Home screen","shareWidget")+["balance","safe","receivable","upcoming","goal"].map(k=>b8row(({balance:"Balance",safe:"Safe to spend",receivable:"Money to receive",upcoming:"Next payment",goal:"Savings goals"})[k],(S.settings.widgetFocus||"balance")===k?"Selected":"Choose this focus","widget8:"+k)).join("")+'</div><p class="note">All installed Bachat widget sizes use the active profile and selected focus. App lock and balance masking hide figures.</p>'}
 function tools8(){return '<div class="card"><h2>Financial calculators</h2><div class="moduleGrid">'+[["emi","EMI estimate"],["currency","Currency conversion"]].map(([k,n])=>'<button class="module" data-action="tool8:'+k+'">'+I("calculator")+'<strong>'+n+'</strong></button>').join("")+'</div></div>'}
 function compute8(k,a,b,c){validation([a,b,c].every(Number.isFinite)&&a>=0&&b>=0&&c>=0,"Enter non-negative numbers.");let r;switch(k){case "emi":{validation(c>0&&c<=1200,"Enter months.");let m=b/1200;r=m?a*m/(1-Math.pow(1+m,-c)):a/c;break}case "savings":r=a*Math.pow(1+b/100,c);break;case "discount":validation(b<=100,"Discount cannot exceed 100%.");r=a*(1-b/100);break;case "percent":r=a*b/100;break;case "unit":validation(b>0,"Quantity must be positive.");r=a/b;break;case "currency":validation(b>0,"Enter exchange rate.");r=a*b;break;default:throw Error("Unknown tool")}validation(Number.isFinite(r),"Result too large.");return r}
 function toolForm8(k){validation(["emi","currency"].includes(k),"Tool unavailable.");let cfg={emi:["EMI estimate","Loan principal (₹)","Annual interest (%)","Months"],savings:["Savings growth","Initial savings (₹)","Annual growth (%)","Years"],discount:["Discount","Original price (₹)","Discount (%)"],percent:["Percentage","Number","Percentage (%)"],unit:["Unit price","Total price (₹)","Quantity"],currency:["Manual currency conversion","Amount","Exchange rate (target per source)"]}[k];validation(cfg,"Tool not found");sheet(cfg[0],field(cfg[1],"a","number","",'required min="0" step="any"')+field(cfg[2],"b","number","",'required min="0" step="any"')+(cfg[3]?field(cfg[3],"c","number","",'required min="0" step="any"'):"")+'<p class="note">Estimate only. Rates are entered manually; no live exchange rates or fees.</p><button type="button" class="primary full" data-action="toolResult8:'+k+'">Calculate</button><div id="toolResult8" class="b8result" aria-live="polite"></div>',()=>{},null)}
@@ -2527,5 +3382,24 @@ Object.assign(HI,{
 });
 if(typeof matchMedia==="function"){let mq=matchMedia("(prefers-color-scheme: dark)");if(mq.addEventListener)mq.addEventListener("change",()=>{if(S.settings.theme==="system")render()})}
 
-armIdle();if(!storageBlocked)try{persistProfiles()}catch(e){storageBlocked=true}if(NATIVE)Android.lockLanguage(P.language);render();syncWidget();syncLive();schedule();if(NATIVE&&S.setup)window.widgetTap(Android.startRoute());if(S.setup){schedule();if(NATIVE&&(S.settings.autoSync||S.settings.smsLive)&&Android.smsGranted())setTimeout(()=>scan(true),300)}
+function retryStorageAutomatically(){
+ if(!storageBlocked||storageAttempts>=3)return;
+ const delay=[300,1000,2500][storageAttempts++];
+ storageRetryTimer=setTimeout(()=>{
+  if(!storageBlocked)return;
+  storageBlocked=false;P=loadProfiles();S=activeProfile().ledger;
+  if(!storageBlocked){
+   try{
+    if(nativeLedger&&Android.ledgerRead()===""&&(localStorage.getItem(PROFILE_KEY)||localStorage.getItem(KEY)))writeRegistry(JSON.stringify(P));
+   }catch(e){storageBlocked=true;storageFailure="migration_failed"}
+  }
+  if(storageBlocked){render();retryStorageAutomatically();return}
+  storageFailure="none";resetSession();page="home";
+  if(NATIVE)Android.lockLanguage(P.language);
+  render();syncWidget();syncLive();schedule();
+  if(S.setup){window.widgetTap(NATIVE?Android.startRoute():"");if(NATIVE&&(S.settings.autoSync||S.settings.smsLive)&&Android.smsGranted())setTimeout(()=>scan(true),300)}
+ },delay);
+}
+if(storageBlocked)retryStorageAutomatically();
+armIdle();if(NATIVE)Android.lockLanguage(P.language);render();syncWidget();syncLive();schedule();if(NATIVE&&S.setup)window.widgetTap(Android.startRoute());if(S.setup){schedule();if(NATIVE&&(S.settings.autoSync||S.settings.smsLive)&&Android.smsGranted())setTimeout(()=>scan(true),300)}
 </script></body></html>

@@ -14,7 +14,7 @@
 
 **Your money. Your device. Your rules.**
 
-An offline-first personal money manager, built for everyday life in India.
+An offline-first personal money manager for Android with 20 currencies and optional Smart SMS support for Indian bank alerts.
 
 [Features](#features) · [App preview](#app-preview) · [Install](#getting-started) · [Security](#security-and-privacy) · [Build from source](#build-from-source) · [Release](#publishing-a-release)
 
@@ -37,7 +37,7 @@ Bachat is a personal passion project built for individuals and families, not a b
 <table>
 <tr>
 <td align="center"><img src="docs/images/home.png" width="245" alt="Bachat home overview with available balance and quick actions"><br><b>Home</b><br>Know where you stand.</td>
-<td align="center"><img src="docs/images/activity.png" width="245" alt="Bachat transaction activity and categories"><br><b>Activity</b><br>Track every rupee.</td>
+<td align="center"><img src="docs/images/activity.png" width="245" alt="Bachat transaction activity and categories"><br><b>Activity</b><br>Track what you spend.</td>
 <td align="center"><img src="docs/images/accounts.png" width="245" alt="Bachat bank and cash accounts"><br><b>Accounts</b><br>See all your balances.</td>
 </tr>
 <tr>
@@ -59,11 +59,18 @@ Bachat is a personal passion project built for individuals and families, not a b
 
 </div>
 
-## v1.1.0 development
+## Appearance in v1.3.0
 
-This build adds review-first CSV import, matching SMS to existing entries, linked refunds, expense splits, cash-flow estimates and unusual expense hints. Use an expense's edit screen to split it or record an unsplit refund. CSV import accepts columns `date,type,amount,category,description` and uses INR accounts. Review selected rows before importing.
+Open **More → Preferences → Appearance** to choose an accent, enter a hex colour or follow the Android system palette on Android 12 and newer. Pick a background, adjust its intensity, schedule dark mode and arrange the four navigation tabs. Swipe the Home balance card to see individual accounts. Tap the amount to hide figures.
 
-Encrypted exports and local snapshots are decrypted and validated before saving. App lock now gates ledger bridge access and delays loading the WebView until device authentication. Existing Keystore keys remain in use. Test upgrades and lock recovery on a disposable Android device before release.
+For a quieter layout, choose **Pure minimal** and enable **Reduce motion**. The app also respects the device’s reduced motion preference.
+
+## What’s new in the v1.2.0 code
+
+- **Plan ahead.** See salary, bills, card repayments and projected balances on the financial calendar. Use Spend Simulator to see how a planned purchase could affect upcoming payments.
+- **Understand spending.** Spot unusual expenses, review recurring price increases in Money Leaks, and explore quarterly and April–March financial-year reports.
+- **Keep records accurate.** Track expected and partial refunds, review possible duplicates and broken links, and use Balance Confidence to see which accounts need a check.
+- **Set up faster.** Enter accounts manually or use Smart SMS to suggest accounts and starting balances for you to verify. Navigation, forms, profiles and widgets have also been refreshed.
 
 ## Features
 
@@ -85,17 +92,17 @@ Encrypted exports and local snapshots are decrypted and validated before saving.
 ### Cards, currencies and profiles
 
 - Enter credit card debt as a negative balance. Record the limit, statement amount, minimum and dates for the current billing cycle. Update the statement each cycle. Transfers into the card on or after the statement date count toward repayment. Avoid scheduling the same bill twice.
-- In Profile, open **Currencies & offline rates**. Set the INR value of one unit and select a default for new accounts. The 20 choices use up to two fractional digits. New foreign entries keep their booked INR value when rates change. The original account amount appears alongside the booked balance. Reports, card statements, planner amounts and reminders use INR. SMS import supports INR accounts.
-- Edit a profile to choose initials or an emoji and a colour. Leaving the initials field empty restores automatic initials.
+- Choose your base currency during setup. To manage offline exchange rates, open **More → Preferences → Currencies**. Foreign-currency entries keep their booked value when rates change. Smart SMS posting uses INR ledgers and accounts.
+- Edit a profile to choose a photo, initials or an emoji and a colour. Leaving the initials field empty restores automatic initials.
 
 ### Smart SMS, with you in control
 
 Bachat uses a local rule-based parser to identify supported Indian bank transaction alerts. It does not sign in to your bank, initiate transactions or fetch live bank balances.
 
 - Bank-specific handling includes IDFC FIRST and HDFC examples, with support for common formats from SBI, ICICI, Axis, Kotak and other banks.
-- Optional inbox scanning, manual parser testing, sender/account matching and merchant category hints.
+- Optional inbox scanning, a custom history range, sender and account matching, and merchant category hints.
 - A review queue for uncertain messages, safeguards against historical double counting, duplicate fingerprints and potential transfer matching.
-- SMS alerts require explicit approval before posting, including high-confidence matches. When the app is closed, new messages can flag an inbox scan for the next launch or resume; they do not continuously update the closed ledger.
+- SMS alerts require explicit approval before posting, including high-confidence matches. When a recent alert includes a usable balance for its matched account, you can record the transaction alone or also apply the balance as a separate adjustment. When the app is closed, new messages can flag an inbox scan for the next launch or resume; they do not continuously update the closed ledger.
 
 SMS permissions and live reception depend on Android and the installer. The parser cannot verify a message's authenticity or guarantee that every bank format is recognised. Always reconcile significant discrepancies against your bank statement.
 
@@ -216,6 +223,7 @@ With Node.js 22 or newer:
 node tests/engine.cjs
 node tests/storage.cjs
 node tests/live.cjs
+node tests/insights.cjs
 ```
 
 Browser regression tests additionally require Playwright and Chromium. Set `CHROME` to your Chromium executable path if needed, then run the browser tests in the `tests/` directory.
@@ -226,8 +234,8 @@ Native Android permissions, SMS reception, alarms, widgets, installation and dev
 
 The GitHub Actions workflow runs regression checks, Android lint and a debug build. Its APK artifact is for testing. Publish a separately signed release artifact for users.
 
-1. Review the changes and merge the development branch into `main` through a pull request after CI passes.
-2. Set the intended `versionName` and increment `versionCode` in `app/build.gradle` for each update.
+1. Set the intended `versionName` and increment `versionCode` in `app/build.gradle` for each update.
+2. Review the changes and merge the development branch into `main` through a pull request after CI passes.
 3. In Android Studio, select **Build → Generate Signed Bundle / APK**. Use an APK for GitHub Releases or an Android App Bundle for Google Play. Keep the signing keystore and passwords outside the repository.
 4. Test the signed build on a disposable device, including upgrades, backup restore, SMS permissions and encryption migration. Keep the application ID and signing identity compatible with existing installations.
 5. Create a GitHub Release with a version tag, release notes and the signed APK attached. Include a SHA-256 checksum and update instructions.

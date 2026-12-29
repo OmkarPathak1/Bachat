@@ -252,9 +252,11 @@ public class MainActivity extends Activity {
         }catch(Exception e){android.util.Log.w("Bachat","Launcher shortcuts unavailable",e);}
     }
     private static String safeAccent(String v){
+        if(v!=null && v.matches("#[a-fA-F0-9]{6}"))return v;
         return "jade".equals(v)||"ocean".equals(v)||"iris".equals(v)||"rose".equals(v) ? v : "sun";
     }
     private static int accentColor(String v){
+        if(safeAccent(v).startsWith("#"))return android.graphics.Color.parseColor(v);
         switch(safeAccent(v)){
             case "jade":return 0xFF8CE3BD;
             case "ocean":return 0xFF90CAFF;
@@ -291,8 +293,9 @@ public class MainActivity extends Activity {
     }
     private void setThemeMode(String theme){
         if(!theme.equals("dark")&&!theme.equals("amoled"))theme="light";
+        if(theme.equals(currentTheme))return;
         lockPrefs().edit().putString("theme",theme).apply();
-        if(theme.equals(currentTheme))return;currentTheme=theme;styleLockCover();
+        currentTheme=theme;styleLockCover();
         boolean dark=!theme.equals("light");
         int color=theme.equals("amoled")?0xFF000000:dark?0xFF17191B:0xFFF6F6F3;
         if(appRoot!=null)appRoot.setBackgroundColor(color);
@@ -362,6 +365,12 @@ public class MainActivity extends Activity {
             .setKeySize(256).setBlockModes(KeyProperties.BLOCK_MODE_GCM)
             .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE).setIsStrongBoxBacked(true).build());
         return gen.generateKey();
+    }
+    private synchronized void recordStorageDiagnostic(String reason){
+        // Only fixed error codes, a timestamp and count are stored.
+        SharedPreferences d=getSharedPreferences("storage_diagnostics",MODE_PRIVATE);
+        d.edit().putString("reason",reason).putLong("time",System.currentTimeMillis())
+            .putInt("count",Math.min(1000000,d.getInt("count",0)+1)).apply();
     }
     private File ledgerFile(){return new File(getFilesDir(),"ledger.enc");}
     private int ledgerVersion() throws Exception {
@@ -437,9 +446,13 @@ public class MainActivity extends Activity {
         }
     }
     private synchronized String readLedger() throws Exception {
-        android.util.AtomicFile atomic=new android.util.AtomicFile(ledgerFile());
+        return readLedgerFile(ledgerFile());
+    }
+    private File previousLedger(){return new File(getFilesDir(),"ledger.previous.enc");}
+    private String readLedgerFile(File source) throws Exception {
+        android.util.AtomicFile atomic=new android.util.AtomicFile(source);
         byte[] bytes;
-        try {bytes=atomic.readFully();} catch(FileNotFoundException e){if(ledgerFile().exists() || new File(ledgerFile().getPath()+".bak").exists())throw e;return "";}
+        try {bytes=atomic.readFully();} catch(FileNotFoundException e){if(source.exists() || new File(source.getPath()+".bak").exists())throw e;return "";}
         if(bytes.length<29 || (bytes[0]!=1&&bytes[0]!=2&&bytes[0]!=3))throw new IOException("Invalid encrypted ledger");
         javax.crypto.Cipher cipher=javax.crypto.Cipher.getInstance("AES/GCM/NoPadding");
         if(bytes[0]==3){
@@ -464,6 +477,16 @@ public class MainActivity extends Activity {
     }
     private synchronized void writeLedger(String raw) throws Exception {
         int version=ledgerVersion();
+        if(version!=0){
+            // Verify the current ciphertext before rotating it. Never replace a readable
+            // recovery copy with an unreadable ledger.
+            readLedger();
+            byte[] prior=new android.util.AtomicFile(ledgerFile()).readFully();
+            android.util.AtomicFile backup=new android.util.AtomicFile(previousLedger());
+            FileOutputStream out=backup.startWrite();
+            try{out.write(prior);backup.finishWrite(out);}
+            catch(Exception e){backup.failWrite(out);throw e;}
+        }
         if(version==3){writeVault(raw);return;}
         writeVersion(raw,version==0?1:version,version==0);
     }
@@ -506,7 +529,88 @@ public class MainActivity extends Activity {
         return o.toString();
     }
     public class Bridge {
-        @JavascriptInterface public String ledgerRead(){if(!authorized())return null;try{return readLedger();}catch(Exception e){return null;}}
+        @JavascriptInterface public String ledgerPrevious(){
+            if(!authorized())return null;
+            try{String raw=readLedgerFile(previousLedger());return raw.isEmpty()?null:raw;}catch(Exception e){return null;}
+        }
+        @JavascriptInterface public boolean recoverPrevious(String expected){
+            if(!authorized()||expected==null)return false;
+            synchronized(MainActivity.this){
+                try{
+                    if(!expected.equals(readLedgerFile(previousLedger())))return false;
+                    File current=ledgerFile();
+                    if(current.exists()){
+                        byte[] original=new android.util.AtomicFile(current).readFully();
+                        File quarantine=new File(getFilesDir(),"ledger.recovery-original.enc");
+                        if(!quarantine.exists()){
+                            android.util.AtomicFile q=new android.util.AtomicFile(quarantine);
+                            FileOutputStream o=q.startWrite();
+                            try{o.write(original);q.finishWrite(o);}catch(Exception e){q.failWrite(o);throw e;}
+                        }
+                    }
+                    byte[] recovered=new android.util.AtomicFile(previousLedger()).readFully();
+                    android.util.AtomicFile dest=new android.util.AtomicFile(current);
+                    FileOutputStream o=dest.startWrite();
+                    try{o.write(recovered);dest.finishWrite(o);}catch(Exception e){dest.failWrite(o);throw e;}
+                    return expected.equals(readLedger());
+                }catch(Exception e){return false;}
+            }
+        }
+        @JavascriptInterface public boolean recoverFromBackup(String raw){
+            if(!authorized()||raw==null||raw.isEmpty())return false;
+            synchronized(MainActivity.this){
+                try{
+                    File current=ledgerFile(),quarantine=new File(getFilesDir(),"ledger.recovery-original.enc");
+                    if(current.exists()&&!quarantine.exists()){
+                        byte[] original=new android.util.AtomicFile(current).readFully();
+                        android.util.AtomicFile q=new android.util.AtomicFile(quarantine);
+                        FileOutputStream out=q.startWrite();
+                        try{out.write(original);q.finishWrite(out);}catch(Exception e){q.failWrite(out);throw e;}
+                    }
+                    int version;
+                    try{version=ledgerVersion();}catch(Exception invalid){version=1;}
+                    if(version==3){
+                        if(sessionKey==null)throw new java.security.KeyStoreException("Unlock protected ledger first");
+                        writeVault(raw);
+                    } else writeVersion(raw,version==2?2:1,true);
+                    return raw.equals(readLedger());
+                }catch(Exception e){return false;}
+            }
+        }
+        @JavascriptInterface public String ledgerRead(){
+            if(!authorized())return null;
+            try{return readLedger();}
+            catch(Exception e){
+                String reason=e instanceof javax.crypto.AEADBadTagException?"authentication_failed":
+                    e instanceof java.security.KeyStoreException||e instanceof java.security.UnrecoverableKeyException||
+                    e instanceof android.security.keystore.UserNotAuthenticatedException?"key_unavailable":
+                    e instanceof IOException?"storage_read":"decrypt_failed";
+                recordStorageDiagnostic(reason);
+                return null;
+            }
+        }
+        @JavascriptInterface public String storageDiagnostics(){
+            if(!authorized())return "{}";
+            SharedPreferences d=getSharedPreferences("storage_diagnostics",MODE_PRIVATE);
+            JSONObject result=new JSONObject();
+            try{result.put("reason",d.getString("reason","none"));result.put("time",d.getLong("time",0));
+                result.put("count",d.getInt("count",0));}catch(Exception ignored){}
+            if(Build.VERSION.SDK_INT>=30){
+                try{
+                    android.app.ActivityManager manager=getSystemService(android.app.ActivityManager.class);
+                    java.util.List<android.app.ApplicationExitInfo> exits=manager.getHistoricalProcessExitReasons(getPackageName(),0,1);
+                    if(!exits.isEmpty()){
+                        result.put("exitReason",exits.get(0).getReason());
+                        result.put("exitTime",exits.get(0).getTimestamp());
+                    }
+                }catch(Exception ignored){}
+            }
+            return result.toString();
+        }
+        @JavascriptInterface public void validationDiagnostic(){
+            if(authorized())recordStorageDiagnostic("validation_failed");
+        }
+
         @JavascriptInterface public boolean ledgerWrite(String raw){if(!authorized())return false;try{writeLedger(raw);return true;}catch(Exception e){return false;}}
         @JavascriptInterface public void changeVaultProtection(boolean enable){
             if(!authorized())return;
@@ -533,6 +637,31 @@ public class MainActivity extends Activity {
             });
         }
         @JavascriptInterface public void theme(String mode){runOnUiThread(()->setThemeMode(mode));}
+        @JavascriptInterface public String systemColor(){
+            if(Build.VERSION.SDK_INT<31)return "";
+            return String.format(java.util.Locale.ROOT,"#%06X",getColor(android.R.color.system_accent1_300)&0xFFFFFF);
+        }
+        @JavascriptInterface public String launcherStyle(){
+            return lockPrefs().getString("iconStyle","Classic");
+        }
+        @JavascriptInterface public void changeLauncher(String style){
+            if(!authorized()||!("Classic".equals(style)||"Pearl".equals(style)||"Midnight".equals(style)))return;
+            runOnUiThread(()->{
+                if(!authorized()||style.equals(launcherStyle()))return;
+                PackageManager pm=getPackageManager();
+                String prefix=getPackageName()+".Bachat";
+                try{
+                    pm.setComponentEnabledSetting(new android.content.ComponentName(MainActivity.this,prefix+style),
+                            PackageManager.COMPONENT_ENABLED_STATE_ENABLED,PackageManager.DONT_KILL_APP);
+                    for(String other:new String[]{"Classic","Pearl","Midnight"})if(!other.equals(style))
+                        pm.setComponentEnabledSetting(new android.content.ComponentName(MainActivity.this,prefix+other),
+                                PackageManager.COMPONENT_ENABLED_STATE_DISABLED,PackageManager.DONT_KILL_APP);
+                    lockPrefs().edit().putString("iconStyle",style).apply();
+                }catch(RuntimeException e){
+                    Toast.makeText(MainActivity.this,"Could not change app icon",Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
         @JavascriptInterface public void accent(String mode){runOnUiThread(()->setAccentMode(mode));}
         @JavascriptInterface public void shareReminder(String text){
             if(text==null||text.trim().isEmpty()||text.length()>1500)return;

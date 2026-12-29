@@ -189,13 +189,13 @@ assert.throws(()=>run("validate({...S,finance:{...S.finance,items:[{...planning(
 same(run("reminderOffsets({kind:'lent'})"),[7,1,0]);same(run("reminderOffsets({kind:'loan'})"),[7,1]);
 assert.equal(run("evaluateCalc('2+3*4')"),14);assert.equal(run("evaluateCalc('(2+3)*4')"),20);assert.equal(run("evaluateCalc('2.5%')"),.025);assert.equal(run("evaluateCalc('2-5')"),-3);assert.equal(run("calcExpression('10/3')"),"3.33");assert.throws(()=>run("calcExpression('2-5')"));assert.throws(()=>run("evaluateCalc('5/0')"));assert.throws(()=>run("evaluateCalc('globalThis')"));
 run(`let originalInput={value:"3"},originalForm={isConnected:true,elements:{namedItem:()=>originalInput}};calcState.target={form:originalForm,field:"amount",profile:P.active};calcState.expression="(120+80)/2";calcApply()`);assert.equal(run("originalInput.value"),"100.00");assert.equal(run("calcState.target"),null);
-assert.equal(run("accentOptions().length"),5);run("S.settings.accent='ocean';S.settings.theme='dark';save()");assert.equal(run("widgetData().accent"),"ocean");assert.equal(run("load().settings.accent"),"ocean");assert.equal(run("load().settings.theme"),"dark");
+assert.equal(run("accentOptions().length"),10);run("S.settings.accent='ocean';S.settings.theme='dark';save()");assert.equal(run("widgetData().accent"),"ocean");assert.equal(run("load().settings.accent"),"ocean");assert.equal(run("load().settings.theme"),"dark");
 for(const p of ["payments","planner","receivables","tools","calculator","guide","theme","more","profile","home"]){run(`page="${p}";calMonth="2027-01";calDay="2027-01-08";render()`);assert.ok(stub.innerHTML.includes("<main"),p);assert.ok(stub.innerHTML.length>500,p)}
 run("page='payments';render()");assert.ok(stub.innerHTML.includes("Example person"));assert.ok(stub.innerHTML.includes("Internet"));assert.ok(stub.innerHTML.includes("sharePlan:lent-1"));assert.ok(stub.innerHTML.includes("Mark received"));assert.ok(stub.innerHTML.includes("calDots"));
 run("page='tools';render()");assert.ok(stub.innerHTML.includes("Calculator"));assert.ok(stub.innerHTML.includes("EMI estimate"));
 run("page='guide';guideIndex=9;render()");assert.ok(stub.innerHTML.includes("Step 10 of 10"));assert.ok(stub.innerHTML.includes("Finish"));assert.equal(run("guideSteps().length"),10);
-run("page='theme';render()");assert.ok(stub.innerHTML.includes("Ocean blue"));assert.ok(stub.innerHTML.includes("Dusty rose"));
-console.log("PASS: combined calendar dates and direction, lending due-day/time alerts, settlement without ledger posting, sharing message, legacy reminder defaults, invalid backup validation, calculator input return, five persisted themes and walkthrough screen rendering.");
+run("page='theme';render()");assert.ok(stub.innerHTML.includes("Arctic Blue"));assert.ok(stub.innerHTML.includes("Rose Quartz"));
+console.log("PASS: combined calendar dates and direction, lending due-day/time alerts, settlement without ledger posting, sharing message, legacy reminder defaults, invalid backup validation, calculator input return, ten persisted palettes and walkthrough screen rendering.");
 // v8 refinement: isolated personal profile, linked repayments and balance corrections.
 run(`S=fresh();S.setup=true;S.accounts=[{id:"bank8",name:"Bank",type:"bank",opening:1000000,since:"2020-01-01",sinceMs:0,last4:"1234",sender:"HDFCBK"}];P=packageProfiles(S);
 planning().items=[{id:"l8",kind:"lent",name:"Example person",amount:200000,dueAmount:0,date:addDays(day(),7),paid:false,include:false,note:""}];save()`);
@@ -263,6 +263,101 @@ console.log("PASS: independent USD base, foreign rates and legacy INR compatibil
 
 
 
+
+run('S=fresh();S.setup=true;S.accounts=[{id:"bank",name:"Bank",type:"bank",opening:100000,since:addDays(day(),-2),last4:"1111",sender:"IDFCFB"}];candidates=[]');
+const balanceFirst = "Available balance Rs. 1250.00. Your A/c XX1111 credited by Rs. 200.00.";
+assert.equal(run('parseSMS('+JSON.stringify(balanceFirst)+',"IDFCFB").amount'),20000);
+assert.equal(run('parseSMS('+JSON.stringify(balanceFirst)+',"IDFCFB").reported'),125000);
+assert.equal(run('parseSMS("Available balance Rs. 1250.00. A/c XX1111 credited.","IDFCFB")'),null);
+run('var balanceAlert=parseSMS('+JSON.stringify(balanceFirst)+',"IDFCFB");candidates=[balanceAlert]');
+assert.equal(run('canApplySmsBalance(balanceAlert,S.accounts[0])'),true);
+assert.equal(run('canApplySmsBalance({...balanceAlert,reported:null},S.accounts[0])'),false);
+assert.equal(run('canApplySmsBalance({...balanceAlert,date:addDays(day(),-1)},S.accounts[0])'),false);
+run('candidates.push({...balanceAlert,when:balanceAlert.when+1})');
+assert.equal(run('canApplySmsBalance(balanceAlert,S.accounts[0])'),false);
+run('candidates.pop();recordReviewedSMS(balanceAlert,S.accounts[0],"Other","SMS credit",true)');
+assert.equal(run('balance(S.accounts[0])'),125000);
+assert.equal(run('sum(S.transactions,"income")'),20000);
+assert.equal(run('S.accounts[0].opening'),100000);
+assert.equal(run('data8().checks[0].observed'),125000);
+assert.doesNotThrow(()=>run('validate(JSON.parse(JSON.stringify(S)))'));
+assert.throws(()=>run('recordReviewedSMS(balanceAlert,S.accounts[0],"Other","SMS credit",true)'));
+run('var txnOnly=parseSMS("Your A/c XX1111 debited by Rs. 10.00.","IDFCFB");recordReviewedSMS(txnOnly,S.accounts[0],"Other","SMS debit")');
+assert.equal(run('balance(S.accounts[0])'),124000);
+assert.equal(run('data8().checks.length'),1);
+console.log("PASS: SMS amount and balance separation, transaction-only posting and explicit balance adjustment.");
+
+// Synthetic fixtures model the supplied templates without identifiable SMS content.
+const parseSample=(body,sender)=>run('smsAnalysis('+JSON.stringify(body)+','+JSON.stringify(sender)+',new Date(2026,11,30).getTime())');
+const twin='A/c XX4242 debited by Rs. 15.25 via UPI with Ref No. 900000000019 Total Bal Rs. 101.75 Clr Bal Rs. 101.75. -CBoI';
+let sample=parseSample(twin,'VM-CENTBK-T').c;
+assert.equal(sample.amount,1525);
+assert.equal(sample.reported,10175);
+assert.equal(sample.balances.length,2);
+sample=parseSample(twin.replace('Clr Bal Rs. 101.75','Clr Bal Rs. 91.75'),'CENTBK').c;
+assert.equal(sample.amount,1525);
+assert.equal(sample.reported,null);
+same(sample.balances.map(x=>x.amount),[10175,9175]);
+const compact='A/c XX4242 credited by Rs. 45.00 on 06112026 via UPI from EXAMPLE PAYER. 900000000021. -CBoI';
+sample=parseSample(compact,'CENTBK').c;
+assert.equal(sample.date,'2026-11-06');
+assert.equal(sample.ref,'900000000021');
+assert.equal(sample.priorKeys.length,3);
+assert.equal(parseSample(compact.replace('06112026','31112026'),'CENTBK').c.invalidDate,true);
+const txnDate=Date.parse('2026-11-06T10:00:00Z');
+run('S=fresh();S.setup=true;candidates=[]');
+run('S.ignored=[parseSMS('+JSON.stringify(compact)+',"CENTBK",'+txnDate+').priorKeys[1]]');
+assert.equal(run('importMessages([{id:"42",body:'+JSON.stringify(compact)+',sender:"CENTBK",date:'+txnDate+'}]).duplicates'),1);
+sample=parseSample('Your A/c XX3333 debited by Rs. 35.00 on 03/09/26; Example Pay Balance credited. RRN 900000000022. Available balance Rs. 199.75. Team IDFC FIRST Bank','IDFCFB').c;
+assert.equal(sample.amount,3500);
+assert.equal(sample.reported,19975);
+sample=parseSample('Rs.12.50 deposited in your Digital Rupee wallet *****example@drhdfcbank on 15-12-26 from *****test@drhdfcbank eINR:900000000023. HDFC Bank','HDFCBK').c;
+assert.equal(sample.amount,1250);
+assert.equal(sample.ref,'900000000023');
+assert.equal(sample.wallet,true);
+assert.equal(parseSample('Mandate Set Rs.37.44 For Example Store From HDFC Bank A/c x4242 UMN: example@bank','HDFCBK').c,null);
+assert.equal(parseSample('Rs. 20 Digital Money is credited to your HDFC Bank Digital Rupee Wallet! Use by 28/12/2026 before it expires.','HDFCBK').c,null);
+assert.equal(parseSample('Alert! HDFC Bank A/c XXXX4242 Avg. bal. maintained as on 10-NOV-26: Rs 1234.50','HDFCBK').balanceOnly,undefined);
+assert.equal(parseSample('Sent Rs.30.00 From HDFC Bank A/C *4242 To EXAMPLE STORE On 22/12/26 Ref 900000000024','HDFCBK').c.amount,3000);
+run('S.accounts=[{id:"wrong",name:"Wrong bank",type:"bank",opening:0,since:"2020-01-01",last4:"4242",sender:"HDFCBK"}]');
+assert.equal(parseSample(twin,'CENTBK').c.account,'');
+console.log("PASS: bank sample formats, balance conflicts, old SMS deduplication, account collisions and wallet notices.");
+
+run(`S=fresh();S.setup=true;S.accounts=[{id:"one",name:"One",type:"bank",opening:10000,since:"2024-01-01",last4:"1111",sender:"HDFCBK"},
+ {id:"two",name:"Two",type:"bank",opening:10000,since:"2024-01-01",last4:"2222",sender:"HDFCBK"}]; candidates=[];`);
+const example=body=>parseSample(body,"HDFCBK").c;
+const card=example("Rs. 120 spent using credit card ending 4242. Outstanding balance INR 750. Credit limit Rs 3000. Available credit Rs 2250.");
+assert.equal(card.amount,12000);
+assert.equal(card.figures.length,3);
+assert.equal(card.reported,null);
+assert.match(run('smsProof('+JSON.stringify(card)+')'),/<mark>Credit limit Rs 3000<\/mark>/);
+assert.equal(example("A/c XX1111 ATM fee debited Rs 20. Avl bal INR 400").category,"Bills & utilities");
+assert.equal(example("Transaction reversed Rs 89 for A/c XX1111").category,"Refund");
+assert.equal(example("A/c XX1111 debited Rs 25 for card repayment").cardPayment,true);
+assert.equal(parseSample("Available balance INR 300 in account XX1111","HDFCBK").balanceOnly.reported,30000);
+const multi=example("A/c XX1111 debited Rs 15. Fee INR 4. Available balance INR 100.");
+same(multi.amounts,[1500,400]);
+assert.equal(multi.amount,null);
+const delayed=example("A/c XX1111 credited INR 25 on 02/03/2025 10:45 AM. New balance Rs 105.");
+assert.equal(new Date(delayed.eventAt).getHours(),10);
+run('var delayedExample='+JSON.stringify(delayed));
+run(`S.transactions=[{account:"one",date:"2025-03-02",type:"expense",amount:1000,smsTime:delayedExample.eventAt+60000},
+ {account:"two",to:"one",date:"2025-03-03",type:"transfer",amount:5000}]`);
+same(run('smsSnapshot(delayedExample,acct("one"))'),{before:10000,after:12500,difference:-2000,later:2,uncertain:false});
+run('candidates=[{...delayedExample,type:"expense",fingerprint:"missing",amount:2000,eventAt:delayedExample.eventAt-60000}]');
+assert.match(run('balanceComparison(delayedExample,acct("one"))'),/reviewSMS:missing/);
+run("delete S.transactions[0].smsTime");
+assert.equal(run('smsSnapshot(delayedExample,acct("one")).uncertain'),true);
+run('S.transactions=[];candidates=[]');
+const refMessages=["A/c XX1111 debited Rs 100 RRN 900000009991","Sent INR 100 from A/c XX1111 UPI Ref No. 900000009991","A/c XX2222 debited Rs 100 RRN 900000009991","A/c XX1111 debited Rs 100 RRN 900000009992"].map(body=>({body,sender:"HDFCBK",date:Date.now()}));
+assert.equal(run('importMessages('+JSON.stringify(refMessages)+').newCount'),3);
+assert.equal(run('candidates[0].pairedAlert'),true);
+run('rememberSender(acct("one"),"MYBANK","1111")');
+assert.equal(run('parseSMS("A/c XX1111 debited Rs 10","MYBANK").safe'),true);
+run('S.accounts.push({...acct("one"),id:"three"})');
+assert.equal(example("A/c XX1111 debited Rs 10").account,"");
+assert.equal(example("A/c XX1111 debited Rs 10").ambiguous,true);
+console.log("PASS: SMS evidence, historical ordering, missing payments, account-scoped references and ambiguous mappings.");
 })().catch(e=>{console.error(e);process.exitCode=1});
 // Imported diagnostic values must never become executable markup.
 run(`{

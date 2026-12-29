@@ -11,6 +11,36 @@ const {pathToFileURL}=require("node:url");
   page.on("pageerror",e=>errors.push(e.message));
   await page.goto(pathToFileURL(path.resolve(__dirname,"../app/src/main/assets/index.html")).href);
   await page.evaluate(()=>{demo();S.settings.demo=false;S.settings.still=true});
+  await page.setViewportSize({width:320,height:620});
+  await page.emulateMedia({reducedMotion:"no-preference"});
+  await page.evaluate(()=>{S.settings.still=false;navigate("home")});
+  for(const kind of ["expense","income","transfer"]){
+   const frames=await page.evaluate(async kind=>{
+    document.querySelector('.quick[data-action="newTx:'+kind+'"]').click();
+    const sheet=document.querySelector(".sheet"),form=modal(),seen=new Set();
+    for(let i=0;i<15;i++){
+     await new Promise(requestAnimationFrame);
+     const top=form.elements.type.getBoundingClientRect().top;
+     seen.add([top,getComputedStyle(sheet).opacity,getComputedStyle(sheet.parentElement).opacity,form.querySelector(".sheetContent").scrollTop].join("/"));
+    }
+    return [...seen];
+   },kind);
+   assert.equal(frames.length,1,kind+" sheet shifted during opening");
+   assert.ok(frames[0].endsWith("/1/1/0"),kind+" fields must start opaque and at the top");
+   await page.locator('#modalForm [name=amount]').fill("123");
+   await page.setViewportSize({width:320,height:360});
+   await page.setViewportSize({width:320,height:620});
+   assert.equal(await page.locator('#modalForm [name=amount]').inputValue(),"123");
+   await page.evaluate(()=>closeSheet());
+  }
+  await page.evaluate(()=>{S.settings.still=true;navigate("home")});
+  assert.deepEqual(await page.locator(".nav button").evaluateAll(items=>items.map(el=>el.dataset.action)),["nav:home","nav:ledger","nav:intelligence","nav:more"]);
+  await page.locator('.nav [data-action="nav:more"]').click();
+  await page.locator('.moreTile[data-action="nav:accounts"]').click();
+  assert.equal(await page.evaluate(()=>page),"accounts");
+  assert.equal(await page.locator(".nav .active").getAttribute("data-action"),"nav:more");
+  await page.evaluate(()=>window.bachatBack());
+  assert.equal(await page.evaluate(()=>page),"more");
   for(const [width,height,theme,accent,large,language] of [
    [320,620,"light","sun",false,"en"],[360,740,"amoled","ocean",false,"en"],
    [390,844,"dark","rose",false,"en"],[320,570,"dark","iris",true,"hi"],
@@ -93,6 +123,84 @@ const {pathToFileURL}=require("node:url");
   await page.evaluate(()=>{period="fy";reportAnchor=day();navigate("reports")});
   await page.locator('[data-action^="summaryPeriod:quarter:"]').last().click();
   assert.equal(await page.evaluate(()=>period),"quarter");
+  await page.evaluate(()=>{
+   S=fresh();S.setup=true;S.settings.still=true;
+   S.accounts=[{id:"bank",name:"Bank",type:"bank",opening:100000,since:addDays(day(),-2),last4:"1111",sender:"IDFCFB"}];
+   candidates=[parseSMS("A/c XX1111 credited by Rs. 200. Available balance Rs. 1250.","IDFCFB")];
+   navigate("sms");reviewSMS(candidates[0].fingerprint);
+  });
+  assert.equal(await field("amount").inputValue(),"200");
+  assert.equal(await field("smsBalanceMode").inputValue(),"transaction");
+  await field("smsBalanceMode").selectOption("both");
+  await field("confirm").check();
+  await submit();
+  await page.locator(".confirmActions .outline").click();
+  assert.equal(await page.evaluate(()=>S.transactions.length),0);
+  await submit();
+  await page.locator(".confirmActions .primary").click();
+  await page.waitForFunction(()=>S.transactions.length===2);
+  assert.equal(await page.evaluate(()=>balance(S.accounts[0])),125000);
+  const openSmsInbox=async body=>page.evaluate(body=>{
+   S=fresh();S.setup=true;S.settings.still=true;
+   S.accounts=[{id:"bank",name:"Bank",type:"bank",opening:1500,since:addDays(day(),-2),last4:"1111",sender:"IDFCFB"}];
+   candidates=[parseSMS(body,"IDFCFB")];navigate("sms");
+  },body);
+  const credit="Your A/c XX1111 credited by Rs. 10.";
+  await openSmsInbox(credit+" Available balance Rs. 25.");
+  await page.locator(".smsMore summary").click();
+  await page.getByRole("button",{name:"Approve",exact:true}).click();
+  await page.getByText("Balances match",{exact:true}).waitFor();
+  await submit();
+  assert.deepEqual(await page.evaluate(()=>[S.transactions.length,balance(S.accounts[0])]),[1,2500]);
+
+  await openSmsInbox(credit+" Available balance Rs. 27.");
+  await page.locator(".smsMore summary").click();
+  await page.getByRole("button",{name:"Approve",exact:true}).click();
+  await field("adjustBalance").check();
+  await submit();
+  assert.deepEqual(await page.evaluate(()=>[sum(S.transactions,"income"),S.transactions.length,balance(S.accounts[0])]),[1000,2,2700]);
+
+  await openSmsInbox(credit);
+  await page.locator(".smsMore summary").click();
+  await page.getByRole("button",{name:"Approve",exact:true}).click();
+  assert.equal(await page.locator("#modalForm").count(),0);
+  assert.deepEqual(await page.evaluate(()=>[S.transactions.length,balance(S.accounts[0])]),[1,2500]);
+  await openSmsInbox("A/c XX1111 debited Rs 10. Fee Rs 2. Available balance Rs 5.");
+  await page.locator(".smsMore summary").click();
+  await page.locator('[data-action^="approveSMS:"]').first().click();
+  assert.equal(await field("choice").inputValue(),"");
+  await field("choice").selectOption("1000");
+  await submit();
+  assert.equal(await field("amount").inputValue(),"10");
+  assert.ok(await page.locator("#modalForm mark").count()>=3);
+  await field("confirm").check();
+  await submit();
+  assert.equal(await page.evaluate(()=>balance(S.accounts[0])),500);
+  const native=await browser.newPage();
+  native.setDefaultTimeout(4000);
+  native.on("pageerror",e=>errors.push(e.message));
+  await native.addInitScript(()=>{
+   window.Android=new Proxy({
+    ledgerRead:()=>"",
+    ledgerWrite:()=>true,
+    securityInfo:()=>"{}",
+    startRoute:()=>"home"
+   },{get:(target,key)=>target[key]||(()=>false)});
+  });
+  await native.goto(pathToFileURL(path.resolve(__dirname,"../app/src/main/assets/index.html")).href);
+  await native.evaluate(()=>{
+   S=fresh();S.setup=true;
+   S.accounts=[{id:"test",type:"bank",name:"Test",opening:15000,since:day()}];
+   navigate("home");
+  });
+  for(const digits of ["0123456789","1234567890","15.50"]){
+   await native.locator('[data-action="newTx:expense"]').first().click();
+   await native.locator('#modalForm [name="amount"]').fill(digits);
+   await native.locator('#modalForm [type="submit"]').click();
+   await native.locator('#modalForm').waitFor({state:"detached"});
+  }
+  assert.deepEqual(await native.evaluate(()=>S.transactions.map(t=>t.amount)),[12345678900,123456789000,1550]);
+  await native.close();
   assert.deepEqual(errors,[]);
   console.log("PASS: responsive forms, Activity actions and amount shortcuts");
  }finally{await browser.close()}
